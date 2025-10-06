@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test WebSocket</title>
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
+</head>
+<body>
+    <h1>Test de Conexión WebSocket</h1>
+    <div id="status">Iniciando...</div>
+    <div id="logs"></div>
+    
+    <script>
+        const statusDiv = document.getElementById('status');
+        const logsDiv = document.getElementById('logs');
+        
+        function addLog(message, type = 'info') {
+            const logEntry = document.createElement('div');
+            logEntry.style.color = type === 'error' ? 'red' : type === 'success' ? 'green' : 'black';
+            logEntry.textContent = `${new Date().toLocaleTimeString()}: ${message}`;
+            logsDiv.appendChild(logEntry);
+            console.log(message);
+        }
+        
+        addLog('🔌 Iniciando conexión WebSocket...');
+        statusDiv.textContent = 'Conectando...';
+        
+        const socket = io('http://localhost:8081/brackets', {
+            transports: ['websocket', 'polling'],
+            timeout: 20000,
+            reconnection: true,
+            reconnectionAttempts: 5,
+            reconnectionDelay: 1000,
+        });
+        
+        socket.on('connect', () => {
+            addLog('✅ WebSocket conectado exitosamente', 'success');
+            addLog(`🆔 Socket ID: ${socket.id}`, 'success');
+            statusDiv.textContent = 'Conectado ✅';
+            statusDiv.style.color = 'green';
+            
+            // Probar join tournament
+            setTimeout(() => {
+                addLog('🏆 Enviando join:tournament...');
+                socket.emit('join:tournament', { tournamentId: 'cmfyn99g60001hgpvby13ie8z' });
+            }, 1000);
+        });
+        
+        socket.on('connect_error', (error) => {
+            addLog(`❌ Error de conexión: ${error.message}`, 'error');
+            statusDiv.textContent = 'Error de conexión ❌';
+            statusDiv.style.color = 'red';
+        });
+        
+        socket.on('disconnect', (reason) => {
+            addLog(`🔌 Desconectado: ${reason}`, 'error');
+            statusDiv.textContent = 'Desconectado 🔌';
+            statusDiv.style.color = 'orange';
+        });
+        
+        socket.on('connection-established', (data) => {
+            addLog(`🎉 Conexión establecida: ${JSON.stringify(data)}`, 'success');
+        });
+        
+        socket.on('tournament:joined', (data) => {
+            addLog(`🏆 Unido al torneo: ${JSON.stringify(data)}`, 'success');
+        });
+        
+        socket.on('error', (error) => {
+            addLog(`⚠️ Error del servidor: ${JSON.stringify(error)}`, 'error');
+        });
+    </script>
+</body>
+</html>

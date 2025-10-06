@@ -1,28 +1,61 @@
-# Angular specific
-/dist/
-/out-tsc/
-/tmp/
-/coverage/
-/e2e/test-output/
-/.angular/
-.angular/
+#### General OS junk
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
 
-# Node modules and dependency files
-/node_modules/
-/package-lock.json
-/yarn.lock
+#### Editors/IDE
+.vscode/
+.idea/
+.windsurf/
 
-# Environment files
-/.env
-
-# Angular CLI and build artefacts
-/.angular-cli.json
-/.ng/
-
-# TypeScript cache
+#### Node / Package manager
+node_modules/
 *.tsbuildinfo
-
-# Logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
+
+#### Build artefacts (Angular/Nest/TS)
+dist/
+out-tsc/
+tmp/
+coverage/
+e2e/test-output/
+.angular/
+.ng/
+
+#### Environment files (do not commit secrets)
+.env
+.env.*
+*.env
+
+#### Keep lock files if you prefer reproducible installs
+# Uncomment the next two lines ONLY if you want to exclude lock files
+# package-lock.json
+# yarn.lock
+
+#### Project-specific: ignore dev/test data at repo root
+event*.json
+login*.json
+match_update.json
+register*.json
+test-*.json
+tournament*.json
+user*.json
+usuarios_creados.md
+
+#### Backups and logs (anywhere)
+backups/
+logs/
+
+#### Investigation artefacts
+investigacion/ai-execution/
+investigacion/logs/
+investigacion/backups/
+investigacion/*.rar
+investigacion/.ai-setup-status
+
+#### Optional: database files
+*.db

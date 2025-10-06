@@ -1,0 +1,2006 @@
+{
+    "participant": [
+        {
+            "id": 0,
+            "tournament_id": 1,
+            "name": "cmfy3asaz000btw8x3z0qcnn7"
+        },
+        {
+            "id": 1,
+            "tournament_id": 1,
+            "name": "cmfy3ast2000ftw8xqqnefpoy"
+        },
+        {
+            "id": 2,
+            "tournament_id": 1,
+            "name": "cmfy3atbi000jtw8xfzvco9k1"
+        },
+        {
+            "id": 3,
+            "tournament_id": 1,
+            "name": "cmfy3atu4000ntw8xigffg7sj"
+        },
+        {
+            "id": 4,
+            "tournament_id": 1,
+            "name": "cmfy3aucl000rtw8xfb7ead64"
+        },
+        {
+            "id": 5,
+            "tournament_id": 1,
+            "name": "cmfy3auup000vtw8xestpq4kb"
+        },
+        {
+            "id": 6,
+            "tournament_id": 1,
+            "name": "cmfy3avd8000ztw8xiyf8a4yx"
+        },
+        {
+            "id": 7,
+            "tournament_id": 1,
+            "name": "cmfy3avvr0013tw8xebhc3bjn"
+        },
+        {
+            "id": 8,
+            "tournament_id": 1,
+            "name": "player1"
+        },
+        {
+            "id": 9,
+            "tournament_id": 1,
+            "name": "player2"
+        },
+        {
+            "id": 10,
+            "tournament_id": 1,
+            "name": "player3"
+        },
+        {
+            "id": 11,
+            "tournament_id": 1,
+            "name": "player4"
+        },
+        {
+            "id": 12,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 13,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 14,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 15,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 16,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 17,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 18,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 19,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 20,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 21,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 22,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 23,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 24,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 25,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 26,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 27,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 28,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 29,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 30,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 31,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 32,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 33,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 34,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 35,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 36,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 37,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 38,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 39,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 40,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 41,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 42,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 43,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 44,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 45,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 46,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 47,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 48,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 49,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 50,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 51,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 52,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 53,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 54,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 55,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 56,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 57,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 58,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 59,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 60,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 61,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 62,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 63,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 64,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 65,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 66,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 67,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 68,
+            "tournament_id": null,
+            "name": "Player1"
+        },
+        {
+            "id": 69,
+            "tournament_id": null,
+            "name": "Player2"
+        },
+        {
+            "id": 70,
+            "tournament_id": null,
+            "name": "Player3"
+        },
+        {
+            "id": 71,
+            "tournament_id": null,
+            "name": "Player4"
+        },
+        {
+            "id": 72,
+            "tournament_id": null,
+            "name": "player1"
+        },
+        {
+            "id": 73,
+            "tournament_id": null,
+            "name": "user1"
+        },
+        {
+            "id": 74,
+            "tournament_id": null,
+            "name": "user2"
+        },
+        {
+            "id": 75,
+            "tournament_id": null,
+            "name": "user3"
+        },
+        {
+            "id": 76,
+            "tournament_id": 215051523,
+            "name": "player1"
+        },
+        {
+            "id": 77,
+            "tournament_id": 215051523,
+            "name": "user1"
+        },
+        {
+            "id": 78,
+            "tournament_id": 215051523,
+            "name": "user2"
+        },
+        {
+            "id": 79,
+            "tournament_id": 215051523,
+            "name": "user3"
+        },
+        {
+            "id": 80,
+            "tournament_id": 1352294148,
+            "name": "Jugador Zeta"
+        },
+        {
+            "id": 81,
+            "tournament_id": 1352294148,
+            "name": "Jugador Gamma"
+        },
+        {
+            "id": 82,
+            "tournament_id": 1352294148,
+            "name": "Jugador Eta"
+        },
+        {
+            "id": 83,
+            "tournament_id": 1352294148,
+            "name": "Jugador Alpha"
+        },
+        {
+            "id": 84,
+            "tournament_id": 1352294148,
+            "name": "Jugador Epsilon"
+        },
+        {
+            "id": 85,
+            "tournament_id": 1352294148,
+            "name": "Jugador Delta"
+        },
+        {
+            "id": 86,
+            "tournament_id": 1352294148,
+            "name": "Jugador Theta"
+        },
+        {
+            "id": 87,
+            "tournament_id": 1352294148,
+            "name": "Jugador Beta"
+        },
+        {
+            "id": 88,
+            "tournament_id": 1165315884,
+            "name": "fogniebla"
+        },
+        {
+            "id": 89,
+            "tournament_id": 1165315884,
+            "name": "user1"
+        },
+        {
+            "id": 90,
+            "tournament_id": 1165315884,
+            "name": "user2"
+        },
+        {
+            "id": 91,
+            "tournament_id": 1165315884,
+            "name": "user3"
+        },
+        {
+            "id": 92,
+            "tournament_id": 1165315884,
+            "name": "user4"
+        },
+        {
+            "id": 93,
+            "tournament_id": 1165315884,
+            "name": "user5"
+        },
+        {
+            "id": 94,
+            "tournament_id": 1165315884,
+            "name": "user6"
+        },
+        {
+            "id": 95,
+            "tournament_id": 1165315884,
+            "name": "user7"
+        },
+        {
+            "id": 96,
+            "tournament_id": 319240873,
+            "name": "player1"
+        },
+        {
+            "id": 97,
+            "tournament_id": 319240873,
+            "name": "player2"
+        },
+        {
+            "id": 98,
+            "tournament_id": 319240873,
+            "name": "player3"
+        },
+        {
+            "id": 99,
+            "tournament_id": 319240873,
+            "name": "player4"
+        }
+    ],
+    "stage": [
+        {
+            "id": 0,
+            "tournament_id": 1,
+            "name": "Street Fighter 6 Singles Test - Bracket",
+            "type": "single_elimination",
+            "number": 1,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 8
+            }
+        },
+        {
+            "id": 1,
+            "tournament_id": 1,
+            "name": "Bracket Principal - Torneo cmfyerxec00017mm275akac1w",
+            "type": "single_elimination",
+            "number": 2,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 4
+            }
+        },
+        {
+            "id": 2,
+            "tournament_id": 215051523,
+            "name": "Bracket Principal - Torneo cmfyn99g60001hgpvby13ie8z",
+            "type": "single_elimination",
+            "number": 1,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 4
+            }
+        },
+        {
+            "id": 3,
+            "tournament_id": 1352294148,
+            "name": "Torneo Eliminación Simple - 9/24/2025",
+            "type": "single_elimination",
+            "number": 1,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 8
+            }
+        },
+        {
+            "id": 4,
+            "tournament_id": 1352294148,
+            "name": "Torneo Eliminación Simple - 24/9/2025",
+            "type": "single_elimination",
+            "number": 2,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 8
+            }
+        },
+        {
+            "id": 5,
+            "tournament_id": 1352294148,
+            "name": "Torneo Eliminación Doble - 24/9/2025",
+            "type": "double_elimination",
+            "number": 3,
+            "settings": {
+                "seedOrdering": [
+                    "natural",
+                    "natural",
+                    "reverse"
+                ],
+                "balanceByes": true,
+                "grandFinal": "double",
+                "matchesChildCount": 0,
+                "size": 8
+            }
+        },
+        {
+            "id": 6,
+            "tournament_id": 1165315884,
+            "name": "Bracket Principal - Torneo cmfx062t30008i7q3ugoi8rrq",
+            "type": "double_elimination",
+            "number": 1,
+            "settings": {
+                "seedOrdering": [
+                    "natural",
+                    "natural",
+                    "reverse"
+                ],
+                "balanceByes": true,
+                "grandFinal": "double",
+                "matchesChildCount": 0,
+                "size": 8
+            }
+        },
+        {
+            "id": 7,
+            "tournament_id": 319240873,
+            "name": "Bracket Principal - Torneo cmgedvxsx0010bd00zvbqqznm",
+            "type": "single_elimination",
+            "number": 1,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 4
+            }
+        },
+        {
+            "id": 8,
+            "tournament_id": 319240873,
+            "name": "Bracket Principal - Torneo cmgedvxsx0010bd00zvbqqznm",
+            "type": "single_elimination",
+            "number": 2,
+            "settings": {
+                "seedOrdering": [
+                    "natural"
+                ],
+                "balanceByes": true,
+                "skipFirstRound": false,
+                "consolationFinal": false,
+                "matchesChildCount": 0,
+                "size": 4
+            }
+        }
+    ],
+    "group": [
+        {
+            "id": 0,
+            "stage_id": 0,
+            "number": 1
+        },
+        {
+            "id": 1,
+            "stage_id": 1,
+            "number": 1
+        },
+        {
+            "id": 2,
+            "stage_id": 2,
+            "number": 1
+        },
+        {
+            "id": 3,
+            "stage_id": 3,
+            "number": 1
+        },
+        {
+            "id": 4,
+            "stage_id": 4,
+            "number": 1
+        },
+        {
+            "id": 5,
+            "stage_id": 5,
+            "number": 1
+        },
+        {
+            "id": 6,
+            "stage_id": 5,
+            "number": 2
+        },
+        {
+            "id": 7,
+            "stage_id": 5,
+            "number": 3
+        },
+        {
+            "id": 8,
+            "stage_id": 6,
+            "number": 1
+        },
+        {
+            "id": 9,
+            "stage_id": 6,
+            "number": 2
+        },
+        {
+            "id": 10,
+            "stage_id": 6,
+            "number": 3
+        },
+        {
+            "id": 11,
+            "stage_id": 7,
+            "number": 1
+        },
+        {
+            "id": 12,
+            "stage_id": 8,
+            "number": 1
+        }
+    ],
+    "round": [
+        {
+            "id": 0,
+            "number": 1,
+            "stage_id": 0,
+            "group_id": 0
+        },
+        {
+            "id": 1,
+            "number": 2,
+            "stage_id": 0,
+            "group_id": 0
+        },
+        {
+            "id": 2,
+            "number": 3,
+            "stage_id": 0,
+            "group_id": 0
+        },
+        {
+            "id": 3,
+            "number": 1,
+            "stage_id": 1,
+            "group_id": 1
+        },
+        {
+            "id": 4,
+            "number": 2,
+            "stage_id": 1,
+            "group_id": 1
+        },
+        {
+            "id": 5,
+            "number": 1,
+            "stage_id": 2,
+            "group_id": 2
+        },
+        {
+            "id": 6,
+            "number": 2,
+            "stage_id": 2,
+            "group_id": 2
+        },
+        {
+            "id": 7,
+            "number": 1,
+            "stage_id": 3,
+            "group_id": 3
+        },
+        {
+            "id": 8,
+            "number": 2,
+            "stage_id": 3,
+            "group_id": 3
+        },
+        {
+            "id": 9,
+            "number": 3,
+            "stage_id": 3,
+            "group_id": 3
+        },
+        {
+            "id": 10,
+            "number": 1,
+            "stage_id": 4,
+            "group_id": 4
+        },
+        {
+            "id": 11,
+            "number": 2,
+            "stage_id": 4,
+            "group_id": 4
+        },
+        {
+            "id": 12,
+            "number": 3,
+            "stage_id": 4,
+            "group_id": 4
+        },
+        {
+            "id": 13,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 5
+        },
+        {
+            "id": 14,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 5
+        },
+        {
+            "id": 15,
+            "number": 3,
+            "stage_id": 5,
+            "group_id": 5
+        },
+        {
+            "id": 16,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 6
+        },
+        {
+            "id": 17,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 6
+        },
+        {
+            "id": 18,
+            "number": 3,
+            "stage_id": 5,
+            "group_id": 6
+        },
+        {
+            "id": 19,
+            "number": 4,
+            "stage_id": 5,
+            "group_id": 6
+        },
+        {
+            "id": 20,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 7
+        },
+        {
+            "id": 21,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 7
+        },
+        {
+            "id": 22,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 8
+        },
+        {
+            "id": 23,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 8
+        },
+        {
+            "id": 24,
+            "number": 3,
+            "stage_id": 6,
+            "group_id": 8
+        },
+        {
+            "id": 25,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 9
+        },
+        {
+            "id": 26,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 9
+        },
+        {
+            "id": 27,
+            "number": 3,
+            "stage_id": 6,
+            "group_id": 9
+        },
+        {
+            "id": 28,
+            "number": 4,
+            "stage_id": 6,
+            "group_id": 9
+        },
+        {
+            "id": 29,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 10
+        },
+        {
+            "id": 30,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 10
+        },
+        {
+            "id": 31,
+            "number": 1,
+            "stage_id": 7,
+            "group_id": 11
+        },
+        {
+            "id": 32,
+            "number": 2,
+            "stage_id": 7,
+            "group_id": 11
+        },
+        {
+            "id": 33,
+            "number": 1,
+            "stage_id": 8,
+            "group_id": 12
+        },
+        {
+            "id": 34,
+            "number": 2,
+            "stage_id": 8,
+            "group_id": 12
+        }
+    ],
+    "match": [
+        {
+            "id": 0,
+            "number": 1,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 0,
+            "child_count": 0,
+            "status": 4,
+            "opponent1": {
+                "id": 0,
+                "position": 1,
+                "score": 2,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 1,
+                "position": 2,
+                "score": 0,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 1,
+            "number": 2,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 0,
+            "child_count": 0,
+            "status": 3,
+            "opponent1": {
+                "id": 2,
+                "position": 3,
+                "score": 1
+            },
+            "opponent2": {
+                "id": 3,
+                "position": 4,
+                "score": 2
+            }
+        },
+        {
+            "id": 2,
+            "number": 3,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 0,
+            "child_count": 0,
+            "status": 3,
+            "opponent1": {
+                "id": 4,
+                "position": 5,
+                "score": 2
+            },
+            "opponent2": {
+                "id": 5,
+                "position": 6,
+                "score": 1
+            }
+        },
+        {
+            "id": 3,
+            "number": 4,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 0,
+            "child_count": 0,
+            "status": 3,
+            "opponent1": {
+                "id": 6,
+                "position": 7,
+                "score": 0
+            },
+            "opponent2": {
+                "id": 7,
+                "position": 8,
+                "score": 2
+            }
+        },
+        {
+            "id": 4,
+            "number": 1,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 1,
+            "child_count": 0,
+            "status": 1,
+            "opponent1": {
+                "id": 0
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 5,
+            "number": 2,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 1,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 6,
+            "number": 1,
+            "stage_id": 0,
+            "group_id": 0,
+            "round_id": 2,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 7,
+            "number": 1,
+            "stage_id": 1,
+            "group_id": 1,
+            "round_id": 3,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 8,
+                "position": 1
+            },
+            "opponent2": {
+                "id": 9,
+                "position": 2
+            }
+        },
+        {
+            "id": 8,
+            "number": 2,
+            "stage_id": 1,
+            "group_id": 1,
+            "round_id": 3,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 10,
+                "position": 3
+            },
+            "opponent2": {
+                "id": 11,
+                "position": 4
+            }
+        },
+        {
+            "id": 9,
+            "number": 1,
+            "stage_id": 1,
+            "group_id": 1,
+            "round_id": 4,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 10,
+            "number": 1,
+            "stage_id": 2,
+            "group_id": 2,
+            "round_id": 5,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 76,
+                "position": 1,
+                "score": 2,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 77,
+                "position": 2,
+                "score": 1,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 11,
+            "number": 2,
+            "stage_id": 2,
+            "group_id": 2,
+            "round_id": 5,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 78,
+                "position": 3,
+                "score": 1,
+                "result": "loss"
+            },
+            "opponent2": {
+                "id": 79,
+                "position": 4,
+                "score": 3,
+                "result": "win"
+            }
+        },
+        {
+            "id": 12,
+            "number": 1,
+            "stage_id": 2,
+            "group_id": 2,
+            "round_id": 6,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 76,
+                "score": 3,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 79,
+                "score": 1,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 13,
+            "number": 1,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 7,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 80,
+                "position": 1
+            },
+            "opponent2": {
+                "id": 81,
+                "position": 2
+            }
+        },
+        {
+            "id": 14,
+            "number": 2,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 7,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 82,
+                "position": 3
+            },
+            "opponent2": {
+                "id": 83,
+                "position": 4
+            }
+        },
+        {
+            "id": 15,
+            "number": 3,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 7,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 84,
+                "position": 5
+            },
+            "opponent2": {
+                "id": 85,
+                "position": 6
+            }
+        },
+        {
+            "id": 16,
+            "number": 4,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 7,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 86,
+                "position": 7
+            },
+            "opponent2": {
+                "id": 87,
+                "position": 8
+            }
+        },
+        {
+            "id": 17,
+            "number": 1,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 8,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 18,
+            "number": 2,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 8,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 19,
+            "number": 1,
+            "stage_id": 3,
+            "group_id": 3,
+            "round_id": 9,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 20,
+            "number": 1,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 10,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 83,
+                "position": 1
+            },
+            "opponent2": {
+                "id": 86,
+                "position": 2
+            }
+        },
+        {
+            "id": 21,
+            "number": 2,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 10,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 87,
+                "position": 3
+            },
+            "opponent2": {
+                "id": 84,
+                "position": 4
+            }
+        },
+        {
+            "id": 22,
+            "number": 3,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 10,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 81,
+                "position": 5
+            },
+            "opponent2": {
+                "id": 85,
+                "position": 6
+            }
+        },
+        {
+            "id": 23,
+            "number": 4,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 10,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 82,
+                "position": 7
+            },
+            "opponent2": {
+                "id": 80,
+                "position": 8
+            }
+        },
+        {
+            "id": 24,
+            "number": 1,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 11,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 25,
+            "number": 2,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 11,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 26,
+            "number": 1,
+            "stage_id": 4,
+            "group_id": 4,
+            "round_id": 12,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 27,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 13,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 87,
+                "position": 1
+            },
+            "opponent2": {
+                "id": 80,
+                "position": 2
+            }
+        },
+        {
+            "id": 28,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 13,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 82,
+                "position": 3
+            },
+            "opponent2": {
+                "id": 85,
+                "position": 4
+            }
+        },
+        {
+            "id": 29,
+            "number": 3,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 13,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 83,
+                "position": 5
+            },
+            "opponent2": {
+                "id": 81,
+                "position": 6
+            }
+        },
+        {
+            "id": 30,
+            "number": 4,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 13,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 86,
+                "position": 7
+            },
+            "opponent2": {
+                "id": 84,
+                "position": 8
+            }
+        },
+        {
+            "id": 31,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 14,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 32,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 14,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 33,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 5,
+            "round_id": 15,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 34,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 16,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 1
+            },
+            "opponent2": {
+                "id": null,
+                "position": 2
+            }
+        },
+        {
+            "id": 35,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 16,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 3
+            },
+            "opponent2": {
+                "id": null,
+                "position": 4
+            }
+        },
+        {
+            "id": 36,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 17,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 2
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 37,
+            "number": 2,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 17,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 1
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 38,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 18,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 39,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 6,
+            "round_id": 19,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 1
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 40,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 7,
+            "round_id": 20,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null,
+                "position": 1
+            }
+        },
+        {
+            "id": 41,
+            "number": 1,
+            "stage_id": 5,
+            "group_id": 7,
+            "round_id": 21,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 42,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 22,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 88,
+                "position": 1,
+                "score": 3,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 89,
+                "position": 2,
+                "score": 1,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 43,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 22,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 90,
+                "position": 3,
+                "score": 2,
+                "result": "loss"
+            },
+            "opponent2": {
+                "id": 91,
+                "position": 4,
+                "score": 3,
+                "result": "win"
+            }
+        },
+        {
+            "id": 44,
+            "number": 3,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 22,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 92,
+                "position": 5
+            },
+            "opponent2": {
+                "id": 93,
+                "position": 6
+            }
+        },
+        {
+            "id": 45,
+            "number": 4,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 22,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 94,
+                "position": 7
+            },
+            "opponent2": {
+                "id": 95,
+                "position": 8
+            }
+        },
+        {
+            "id": 46,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 23,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 88
+            },
+            "opponent2": {
+                "id": 91
+            }
+        },
+        {
+            "id": 47,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 23,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 48,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 8,
+            "round_id": 24,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 49,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 25,
+            "child_count": 0,
+            "status": 4,
+            "opponent1": {
+                "id": 89,
+                "position": 1,
+                "score": 3,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 90,
+                "position": 2,
+                "score": 1,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 50,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 25,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 3
+            },
+            "opponent2": {
+                "id": null,
+                "position": 4
+            }
+        },
+        {
+            "id": 51,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 26,
+            "child_count": 0,
+            "status": 1,
+            "opponent1": {
+                "id": null,
+                "position": 2
+            },
+            "opponent2": {
+                "id": 89
+            }
+        },
+        {
+            "id": 52,
+            "number": 2,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 26,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 1
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 53,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 27,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 54,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 9,
+            "round_id": 28,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null,
+                "position": 1
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 55,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 10,
+            "round_id": 29,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null,
+                "position": 1
+            }
+        },
+        {
+            "id": 56,
+            "number": 1,
+            "stage_id": 6,
+            "group_id": 10,
+            "round_id": 30,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        },
+        {
+            "id": 57,
+            "number": 1,
+            "stage_id": 7,
+            "group_id": 11,
+            "round_id": 31,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 96,
+                "position": 1,
+                "score": 2,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 97,
+                "position": 2,
+                "score": 1,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 58,
+            "number": 2,
+            "stage_id": 7,
+            "group_id": 11,
+            "round_id": 31,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 98,
+                "position": 3,
+                "score": 2,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 99,
+                "position": 4,
+                "score": 0,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 59,
+            "number": 1,
+            "stage_id": 7,
+            "group_id": 11,
+            "round_id": 32,
+            "child_count": 0,
+            "status": 5,
+            "opponent1": {
+                "id": 96,
+                "score": 2,
+                "result": "win"
+            },
+            "opponent2": {
+                "id": 98,
+                "score": 0,
+                "result": "loss"
+            }
+        },
+        {
+            "id": 60,
+            "number": 1,
+            "stage_id": 8,
+            "group_id": 12,
+            "round_id": 33,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 96,
+                "position": 1
+            },
+            "opponent2": {
+                "id": 97,
+                "position": 2
+            }
+        },
+        {
+            "id": 61,
+            "number": 2,
+            "stage_id": 8,
+            "group_id": 12,
+            "round_id": 33,
+            "child_count": 0,
+            "status": 2,
+            "opponent1": {
+                "id": 98,
+                "position": 3
+            },
+            "opponent2": {
+                "id": 99,
+                "position": 4
+            }
+        },
+        {
+            "id": 62,
+            "number": 1,
+            "stage_id": 8,
+            "group_id": 12,
+            "round_id": 34,
+            "child_count": 0,
+            "status": 0,
+            "opponent1": {
+                "id": null
+            },
+            "opponent2": {
+                "id": null
+            }
+        }
+    ],
+    "match_game": []
+}
