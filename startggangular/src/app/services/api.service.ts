@@ -123,6 +123,10 @@ export class ApiService {
     return this.http.get<any>(`${this.baseUrl}/brackets/event/${eventId}`, { headers: this.getHeaders() });
   }
 
+  generateEventBracket(eventId: string) {
+    return this.http.post<any>(`${this.baseUrl}/events/${eventId}/generate-bracket`, {}, { headers: this.getHeaders() });
+  }
+
   // Match endpoints
   // Backend expects: PUT /brackets/:stageId/matches/:matchId
   updateMatch(stageId: number, matchId: number, updateData: any): Observable<any> {

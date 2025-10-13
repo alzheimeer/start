@@ -66,6 +66,15 @@ import { AuthService } from '../../services/auth.service';
               </button>
               
               <button 
+                (click)="initializeBrackets()" 
+                class="btn btn-warning btn-large"
+                [disabled]="!canInitializeBrackets()"
+                *ngIf="event.status === 'ACTIVE'"
+              >
+                🏆 INICIALIZAR BRACKETS
+              </button>
+              
+              <button 
                 (click)="viewBracket()" 
                 class="btn btn-secondary btn-large"
                 *ngIf="event.status === 'ACTIVE' || event.status === 'COMPLETED'"
@@ -754,6 +763,42 @@ export class EventDetailComponent implements OnInit {
       error: (error: any) => {
         console.error('Error starting event:', error);
         alert('Error al iniciar el evento: ' + (error.error?.message || error.message || 'Error desconocido'));
+      }
+    });
+  }
+
+  canInitializeBrackets(): boolean {
+    if (!this.event || !this.currentUser) return false;
+    
+    // Solo el creador puede inicializar brackets
+    if (!this.isOwner) return false;
+    
+    // El evento debe estar ACTIVE
+    if (this.event.status !== 'ACTIVE') return false;
+    
+    // Debe tener al menos 2 participantes
+    if (this.attendees.length < 2) return false;
+    
+    return true;
+  }
+
+  initializeBrackets() {
+    if (!this.event?.id || !this.canInitializeBrackets()) return;
+    
+    if (!confirm('¿Estás seguro de que quieres inicializar los brackets manualmente? Esta acción generará o regenerará los brackets del evento.')) {
+      return;
+    }
+    
+    this.apiService.generateEventBracket(this.event.id).subscribe({
+      next: (response) => {
+        console.log('Brackets initialized successfully:', response);
+        alert('Brackets inicializados correctamente. Ahora puedes ver los brackets del evento.');
+        // Recargar el evento para ver el nuevo estado
+        this.loadEvent(this.event.id);
+      },
+      error: (error: any) => {
+        console.error('Error initializing brackets:', error);
+        alert('Error al inicializar brackets: ' + (error.error?.message || error.message || 'Error desconocido'));
       }
     });
   }
