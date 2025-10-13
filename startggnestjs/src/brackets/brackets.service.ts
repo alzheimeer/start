@@ -636,6 +636,59 @@ export class BracketsService {
       console.log('Limpiando storage existente...');
       const storage = new JsonDatabase();
       this.manager = new BracketsManager(storage);
+      
+      // Eliminar stages antiguos del mismo evento/torneo
+      const tournamentId = Math.abs(id.hashCode());
+      console.log(`Eliminando stages antiguos para tournament_id: ${tournamentId}`);
+      
+      try {
+        // Primero obtener todos los stages existentes para este tournament_id
+        const existingStages = await this.manager.storage.select('stage', { tournament_id: tournamentId });
+        console.log(`Encontrados ${existingStages.length} stages antiguos para eliminar`);
+        
+        // Eliminar en orden: matches -> rounds -> groups -> participants -> stages
+        for (const stage of existingStages) {
+          console.log(`Eliminando stage ${stage.id} (${stage.type})`);
+          
+          // 1. Eliminar matches del stage
+          const matches = await this.manager.storage.select('match', { stage_id: stage.id });
+          console.log(`  - Eliminando ${matches.length} matches`);
+          for (const match of matches) {
+            await this.manager.storage.delete('match', { id: match.id });
+          }
+          
+          // 2. Eliminar rounds del stage
+          const rounds = await this.manager.storage.select('round', { stage_id: stage.id });
+          console.log(`  - Eliminando ${rounds.length} rounds`);
+          for (const round of rounds) {
+            await this.manager.storage.delete('round', { id: round.id });
+          }
+          
+          // 3. Eliminar groups del stage
+          const groups = await this.manager.storage.select('group', { stage_id: stage.id });
+          console.log(`  - Eliminando ${groups.length} groups`);
+          for (const group of groups) {
+            await this.manager.storage.delete('group', { id: group.id });
+          }
+          
+          // 4. Finalmente eliminar el stage
+          await this.manager.storage.delete('stage', { id: stage.id });
+          console.log(`  - Stage ${stage.id} eliminado`);
+        }
+        
+        // 5. Eliminar participants del tournament (después de eliminar todos los stages)
+        const participants = await this.manager.storage.select('participant', { tournament_id: tournamentId });
+        console.log(`Eliminando ${participants.length} participants del tournament`);
+        for (const participant of participants) {
+          await this.manager.storage.delete('participant', { id: participant.id });
+        }
+        
+        console.log('Stages antiguos eliminados exitosamente');
+      } catch (cleanupError) {
+        console.warn('Error limpiando stages antiguos:', cleanupError.message);
+        // Continuar con la generación aunque falle la limpieza
+      }
+      
       console.log('Storage limpiado y manager reinicializado');
 
       // Validar que participants no sea undefined o null

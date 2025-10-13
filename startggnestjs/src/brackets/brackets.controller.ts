@@ -221,10 +221,14 @@ export class BracketsController {
       const participants = eventData.event.participants || [];
       console.log('Participants found:', participants.length);
       
+      // Usar el bracketType del evento si no se especifica un tipo
+      const bracketType = generateBracketDto.type || eventData.event.bracketType || 'single_elimination';
+      console.log('Using bracket type:', bracketType);
+      
       const result = await this.bracketsService.generateEventBracket(
         generateBracketDto.eventId,
         participants,
-        generateBracketDto.type || 'single_elimination'
+        bracketType
       );
       
       console.log('=== CONTROLLER generateEventBracket SUCCESS ===');

@@ -5,7 +5,7 @@ async function checkEvent() {
   
   try {
     const event = await prisma.event.findUnique({
-      where: { id: 'cmgpesmy80003lfmnm22nzlbu' },
+      where: { id: 'cmgpotzvo0002gszkm12l75eq' },
       include: {
         participants: {
           include: {

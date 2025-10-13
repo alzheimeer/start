@@ -534,16 +534,20 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
       
       console.log('Matches sin mapeo:', mappedMatches.slice(0, 2));
       
+      // Mapear el tipo de bracket desde el evento/torneo
+      const bracketType = this.getBracketType();
+      console.log('Tipo de bracket detectado:', bracketType);
+      
       const bracketData = {
         stages: [{
           id: stageId, // Usar el stage_id que viene en los matches
           tournament_id: this.tournament?.id || this.tournamentId || 1,
           name: 'Main Stage',
-          type: 'single_elimination',
+          type: bracketType,
           number: 1,
           settings: {
             seedOrdering: ['natural'],
-            grandFinal: 'simple'
+            grandFinal: bracketType === 'double_elimination' ? 'double' : 'simple'
           }
         }],
         participants: formattedParticipants, // Usar participantes formateados
@@ -721,11 +725,46 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
     this.loadBracketData();
   }
 
-  public setTournament(tournamentId: number) {
-    this.setTournamentId(tournamentId.toString());
+  /**
+   * Obtiene el tipo de bracket correcto basado en el evento/torneo
+   */
+  private getBracketType(): string {
+    if (!this.tournament) {
+      return 'single_elimination';
+    }
+
+    // Para eventos, el tipo viene en tournament.type que es el bracketType del evento
+    if (this.type === 'event') {
+      const eventType = this.tournament.type;
+      console.log('Tipo de evento desde backend:', eventType);
+      
+      // Mapear desde el enum de Prisma al formato de brackets-viewer
+      switch (eventType) {
+        case 'DOUBLE_ELIMINATION':
+        case 'double_elimination':
+          return 'double_elimination';
+        case 'ROUND_ROBIN':
+        case 'round_robin':
+          return 'round_robin';
+        case 'SWISS':
+        case 'swiss':
+          return 'swiss';
+        case 'SINGLE_ELIMINATION':
+        case 'single_elimination':
+        default:
+          return 'single_elimination';
+      }
+    }
+
+    // Para torneos, usar la lógica existente
+    return this.tournament.type || 'single_elimination';
   }
 
-  setTournamentId(tournamentId: string) {
+  public setTournament(tournamentId: string) {
+     this.setTournamentId(tournamentId);
+   }
+
+   setTournamentId(tournamentId: string) {
     if (this.tournamentId !== tournamentId) {
       // Desconectar del torneo anterior
       if (this.tournamentId) {
