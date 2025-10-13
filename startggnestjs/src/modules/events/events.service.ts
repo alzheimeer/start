@@ -24,10 +24,11 @@ export class EventsService {
 
     // Validar fechas
     const startDate = new Date(createEventDto.startDate);
-    const endDate = createEventDto.endDate ? new Date(createEventDto.endDate) : null;
+    const registrationDeadline = createEventDto.registrationDeadline ? new Date(createEventDto.registrationDeadline) : null;
     
-    if (endDate && endDate <= startDate) {
-      throw new BadRequestException('La fecha de fin debe ser posterior a la fecha de inicio');
+    // Validar que la fecha límite de registro sea posterior al inicio del evento
+    if (registrationDeadline && registrationDeadline >= startDate) {
+      throw new BadRequestException('La fecha límite de registro debe ser anterior a la fecha de inicio del evento');
     }
 
     // Verificar que las fechas del evento estén dentro del rango del torneo
@@ -55,7 +56,7 @@ export class EventsService {
       data: {
         ...createEventDto,
         startDate: new Date(createEventDto.startDate),
-        endDate: endDate,
+        registrationDeadline: registrationDeadline,
       },
       include: {
         tournament: {
@@ -287,12 +288,12 @@ export class EventsService {
     }
 
     // Validar fechas si se están actualizando
-    if (updateEventDto.startDate || updateEventDto.endDate) {
+    if (updateEventDto.startDate || updateEventDto.registrationDeadline) {
       const startDate = updateEventDto.startDate ? new Date(updateEventDto.startDate) : event.startDate;
-      const endDate = updateEventDto.endDate ? new Date(updateEventDto.endDate) : event.endDate;
+      const registrationDeadline = updateEventDto.registrationDeadline ? new Date(updateEventDto.registrationDeadline) : event.registrationDeadline;
       
-      if (endDate && endDate <= startDate) {
-        throw new BadRequestException('La fecha de fin debe ser posterior a la fecha de inicio');
+      if (registrationDeadline && registrationDeadline >= startDate) {
+        throw new BadRequestException('La fecha límite de registro debe ser anterior a la fecha de inicio del evento');
       }
     }
 
@@ -302,8 +303,8 @@ export class EventsService {
       updateData.startDate = new Date(updateEventDto.startDate);
     }
     
-    if (updateEventDto.endDate) {
-      updateData.endDate = new Date(updateEventDto.endDate);
+    if (updateEventDto.registrationDeadline) {
+      updateData.registrationDeadline = new Date(updateEventDto.registrationDeadline);
     }
 
     return this.prisma.event.update({
@@ -352,20 +353,46 @@ export class EventsService {
     });
   }
 
-  async getEventsByTournament(tournamentId: string) {
-    return this.prisma.event.findMany({
+  async getEventsByTournament(tournamentId: string, userId?: string) {
+    const events = await this.prisma.event.findMany({
       where: { tournamentId },
       include: {
         _count: {
           select: {
             participants: true
           }
-        }
+        },
+        participants: userId ? {
+          include: {
+            participant: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    username: true,
+                  }
+                }
+              }
+            }
+          }
+        } : false
       },
       orderBy: {
         startDate: 'asc'
       }
     });
+
+    // Si se proporciona userId, agregar información de participación
+    if (userId) {
+      return events.map(event => ({
+        ...event,
+        isUserParticipating: event.participants?.some((p: any) => 
+          p.participant?.user?.id === userId
+        ) || false
+      }));
+    }
+
+    return events;
   }
 
   async attendEvent(eventId: string, userId: string) {
@@ -517,6 +544,208 @@ export class EventsService {
         }
       }
     });
+  }
+
+  async startEvent(eventId: string, userId: string) {
+    // Verificar que el evento existe
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      include: {
+        tournament: true,
+        participants: {
+          include: {
+            participant: {
+              include: {
+                user: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (!event) {
+      throw new NotFoundException('Evento no encontrado');
+    }
+
+    // Verificar que el usuario es el organizador del torneo
+    if (event.tournament.organizerId !== userId) {
+      throw new ForbiddenException('Solo el organizador del torneo puede iniciar el evento');
+    }
+
+    // Verificar que el evento no ha sido iniciado
+    if (event.status === 'ACTIVE' || event.status === 'COMPLETED') {
+      throw new BadRequestException('El evento ya ha sido iniciado o completado');
+    }
+
+    // Verificar que hay suficientes participantes
+    if (event.participants.length < 2) {
+      throw new BadRequestException('Se necesitan al menos 2 participantes para iniciar el evento');
+    }
+
+    // Actualizar el estado del evento
+    const updatedEvent = await this.prisma.event.update({
+      where: { id: eventId },
+      data: {
+        status: 'ACTIVE'
+      },
+      include: {
+        tournament: true,
+        participants: {
+          include: {
+            participant: {
+              include: {
+                user: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    return updatedEvent;
+  }
+
+  async generateEventBracket(eventId: string, userId: string) {
+    // Verificar que el evento existe
+    const event = await this.prisma.event.findUnique({
+      where: { id: eventId },
+      include: {
+        tournament: {
+          include: {
+            organizer: true
+          }
+        },
+        participants: {
+          include: {
+            participant: {
+              include: {
+                user: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (!event) {
+      throw new NotFoundException('Evento no encontrado');
+    }
+
+    // Verificar que el usuario es el organizador del torneo
+    if (event.tournament.organizerId !== userId) {
+      throw new ForbiddenException('Solo el organizador del torneo puede generar el bracket');
+    }
+
+    // Verificar que el evento esté activo
+    if (event.status !== 'ACTIVE') {
+      throw new BadRequestException('El evento debe estar activo para generar el bracket');
+    }
+
+    // Verificar que hay suficientes participantes
+    if (event.participants.length < 2) {
+      throw new BadRequestException('Se necesitan al menos 2 participantes para generar el bracket');
+    }
+
+    // Preparar datos de participantes para el bracket
+    const participantsData = event.participants.map(p => ({
+      id: p.participant.id,
+      name: p.participant.user.username || `User ${p.participant.user.id}`,
+      username: p.participant.user.username,
+      user: p.participant.user
+    }));
+
+    // Generar el bracket basado en el tipo de evento
+    const bracketResult = this.generateBracket(participantsData, event.bracketType);
+
+    return {
+      bracket: bracketResult.bracket,
+      type: bracketResult.type,
+      participantCount: bracketResult.participantCount
+    };
+  }
+
+  private generateBracket(participants: any[], bracketType: string) {
+    const participantCount = participants.length;
+    
+    // Calcular el número de rondas necesarias
+    const rounds = Math.ceil(Math.log2(participantCount));
+    
+    // Generar bracket de eliminación simple
+    const bracket = {
+      rounds: [],
+      participants: participants
+    };
+
+    // Primera ronda
+    const firstRoundMatches = [];
+    for (let i = 0; i < participantCount; i += 2) {
+      if (i + 1 < participantCount) {
+        firstRoundMatches.push({
+          id: `match-${i/2 + 1}`,
+          player1: participants[i],
+          player2: participants[i + 1],
+          winner: null,
+          round: 1
+        });
+      } else {
+        // Bye para el último participante si es impar
+        firstRoundMatches.push({
+          id: `match-${i/2 + 1}`,
+          player1: participants[i],
+          player2: null,
+          winner: participants[i],
+          round: 1
+        });
+      }
+    }
+
+    bracket.rounds.push({
+      round: 1,
+      matches: firstRoundMatches
+    });
+
+    // Generar rondas subsecuentes
+    for (let round = 2; round <= rounds; round++) {
+      const matches = [];
+      const previousMatches = bracket.rounds[round - 2].matches;
+      
+      for (let i = 0; i < previousMatches.length; i += 2) {
+        if (i + 1 < previousMatches.length) {
+          matches.push({
+            id: `match-${round}-${i/2 + 1}`,
+            player1: null, // Se llenará con el ganador del match anterior
+            player2: null, // Se llenará con el ganador del match anterior
+            winner: null,
+            round: round,
+            dependsOn: [previousMatches[i].id, previousMatches[i + 1].id]
+          });
+        } else if (previousMatches.length % 2 === 1) {
+          // Bye automático si hay número impar de matches
+          matches.push({
+            id: `match-${round}-${i/2 + 1}`,
+            player1: null,
+            player2: null,
+            winner: null,
+            round: round,
+            dependsOn: [previousMatches[i].id]
+          });
+        }
+      }
+      
+      if (matches.length > 0) {
+        bracket.rounds.push({
+          round: round,
+          matches: matches
+        });
+      }
+    }
+
+    return {
+      bracket: bracket,
+      type: bracketType,
+      participantCount: participantCount
+    };
   }
 
 }

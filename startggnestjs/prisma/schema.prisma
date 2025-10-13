@@ -40,9 +40,10 @@ model Tournament {
   name              String
   slug              String                  @unique
   description       String?
-  game              String
-  format            TournamentFormat
-  type              TournamentType
+  tournamentType    TournamentStructure     @default(SIMPLE)
+  game              String?
+  format            TournamentFormat?
+  type              TournamentType?
   status            TournamentStatus        @default(UPCOMING)
   startDate         DateTime
   endDate           DateTime?
@@ -69,19 +70,19 @@ model Tournament {
 }
 
 model Event {
-  id            String             @id @default(cuid())
-  name          String
-  slug          String
-  game          String
-  format        TournamentFormat
-  type          TournamentType
-  status        EventStatus        @default(UPCOMING)
-  bracketType   BracketType        @default(SINGLE_ELIMINATION)
-  startingPhase String?
-  startDate     DateTime
-  endDate       DateTime?
-  maxEntrants   Int?
-  entryFee      Float?
+  id                   String             @id @default(cuid())
+  name                 String
+  slug                 String
+  game                 String
+  format               TournamentFormat
+  type                 TournamentType
+  status               EventStatus        @default(UPCOMING)
+  bracketType          BracketType        @default(SINGLE_ELIMINATION)
+  startingPhase        String?
+  startDate            DateTime
+  registrationDeadline DateTime?
+  maxEntrants          Int?
+  entryFee             Float?
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   tournamentId  String
@@ -250,6 +251,11 @@ enum TournamentType {
   DOUBLES
   TEAMS
   CREW_BATTLE
+}
+
+enum TournamentStructure {
+  SIMPLE
+  COMPLEX
 }
 
 enum TournamentStatus {

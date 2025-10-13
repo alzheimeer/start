@@ -146,6 +146,18 @@ export class BracketsService {
       console.log('=== STAGE CREADO EXITOSAMENTE ===');
       console.log('Stage resultado:', stage);
 
+      // Sincronizar con Prisma si se proporciona tournamentId
+      if (tournamentId) {
+        try {
+          console.log('=== SINCRONIZANDO CON PRISMA (TORNEO) ===');
+          await this.syncBracketToPrisma(tournamentId);
+          console.log('Sincronización con Prisma completada exitosamente');
+        } catch (syncError) {
+          console.error('Error en sincronización con Prisma:', syncError.message);
+          // No fallar la creación del bracket si falla la sincronización
+        }
+      }
+
       // Emitir notificación de stage creado
       this.websocketGateway.emitTournamentCreated({
         id: stage.id,
@@ -257,57 +269,115 @@ export class BracketsService {
    * Obtener información de bracket por ID de torneo string (Prisma)
    */
   async getTournamentByStringId(tournamentId: string) {
+    return this.getBracketData(tournamentId, 'tournament');
+  }
+
+  /**
+   * Obtener información de bracket por ID de evento string (Prisma)
+   */
+  async getEventByStringId(eventId: string) {
+    return this.getBracketData(eventId, 'event');
+  }
+
+  /**
+   * Método genérico para obtener información de bracket (torneo o evento)
+   */
+  private async getBracketData(id: string, type: 'tournament' | 'event') {
     try {
-      // Buscar el torneo en la base de datos para obtener información
-      const tournament = await this.prisma.tournament.findUnique({
-        where: { id: tournamentId },
-        include: {
-          participants: {
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  username: true,
-                  firstName: true,
-                  lastName: true,
+      let entity;
+      let participants;
+
+      if (type === 'tournament') {
+        // Buscar el torneo en la base de datos
+        entity = await this.prisma.tournament.findUnique({
+          where: { id },
+          include: {
+            participants: {
+              include: {
+                user: {
+                  select: {
+                    id: true,
+                    username: true,
+                    firstName: true,
+                    lastName: true,
+                  }
                 }
               }
             }
           }
-        }
-      });
+        });
 
-      if (!tournament) {
-        throw new BadRequestException('Torneo no encontrado');
+        if (!entity) {
+          throw new BadRequestException('Torneo no encontrado');
+        }
+
+        participants = entity.participants;
+      } else {
+        // Buscar el evento en la base de datos
+        entity = await this.prisma.event.findUnique({
+          where: { id },
+          include: {
+            participants: {
+              include: {
+                participant: {
+                  include: {
+                    user: {
+                      select: {
+                        id: true,
+                        username: true,
+                        firstName: true,
+                        lastName: true,
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        });
+
+        if (!entity) {
+          throw new BadRequestException('Evento no encontrado');
+        }
+
+        // Para eventos, los participantes están anidados
+        participants = entity.participants.map(ep => ({
+          id: ep.participant.id,
+          userId: ep.participant.userId,
+          seed: ep.seed,
+          user: ep.participant.user
+        }));
       }
 
       // Intentar obtener el bracket del manager si existe
       let bracketData = null;
       try {
-        // Generar el ID numérico usando el hash del tournamentId
-        const numericTournamentId = Math.abs(tournamentId.hashCode());
-        console.log(`[DEBUG] Looking for bracket with numeric ID: ${numericTournamentId} for tournament: ${tournamentId}`);
+        // Generar el ID numérico usando el hash del id
+        const numericId = Math.abs(id.hashCode());
+        console.log(`[DEBUG] Looking for bracket with numeric ID: ${numericId} for ${type}: ${id}`);
         
-        // Buscar el stage que corresponde a este torneo
-        const stages = await this.manager.storage.select('stage', { tournament_id: numericTournamentId });
+        // Buscar el stage que corresponde a este torneo/evento
+        const stages = await this.manager.storage.select('stage', { tournament_id: numericId });
         if (stages && stages.length > 0) {
           const stageId = stages[0].id;
           console.log(`[DEBUG] Found stage with ID: ${stageId}`);
-          bracketData = await this.manager.get.tournamentData(numericTournamentId);
+          bracketData = await this.manager.get.tournamentData(numericId);
         }
       } catch (error) {
-        console.log(`[DEBUG] No bracket found for tournament ${tournamentId}:`, error.message);
-        // Si no existe bracket en el manager, devolver solo la información del torneo
+        console.log(`[DEBUG] No bracket found for ${type} ${id}:`, error.message);
+        // Si no existe bracket en el manager, devolver solo la información de la entidad
       }
 
       return {
         success: true,
-        tournament,
+        [type]: entity,
+        tournament: entity, // Mantener compatibilidad hacia atrás
         bracket: bracketData,
-        hasGeneratedBracket: !!bracketData
+        hasGeneratedBracket: !!bracketData,
+        participants
       };
     } catch (error) {
-      throw new BadRequestException(`Error al obtener información del torneo: ${error.message}`);
+      throw new BadRequestException(`Error al obtener información del ${type}: ${error.message}`);
     }
   }
 
@@ -386,9 +456,9 @@ export class BracketsService {
   }
 
   /**
-   * Obtener bracket en formato para visualización
+   * Obtener bracket en formato para visualización por stageId
    */
-  async getBracketData(stageId: number) {
+  async getBracketDataByStageId(stageId: number) {
     try {
       const stageData = await this.getTournament(stageId);
       
@@ -538,12 +608,35 @@ export class BracketsService {
   /**
    * Generar bracket automáticamente para un torneo específico
    */
+  /**
+   * Generar bracket para torneo
+   */
   async generateTournamentBracket(tournamentId: string, participants: any[], tournamentType: string = 'single_elimination') {
+    return this.generateBracket(tournamentId, participants, tournamentType, 'tournament');
+  }
+
+  /**
+   * Generar bracket para evento
+   */
+  async generateEventBracket(eventId: string, participants: any[], eventType: string = 'single_elimination') {
+    return this.generateBracket(eventId, participants, eventType, 'event');
+  }
+
+  /**
+   * Método genérico para generar brackets (torneos o eventos)
+   */
+  private async generateBracket(id: string, participants: any[], type: string = 'single_elimination', entityType: 'tournament' | 'event') {
     try {
-      console.log('=== INICIO generateTournamentBracket ===');
-      console.log('tournamentId:', tournamentId);
+      console.log(`=== INICIO generate${entityType.charAt(0).toUpperCase() + entityType.slice(1)}Bracket ===`);
+      console.log(`${entityType}Id:`, id);
       console.log('participants:', JSON.stringify(participants, null, 2));
-      console.log('tournamentType:', tournamentType);
+      console.log('type:', type);
+
+      // Limpiar storage existente para evitar duplicados
+      console.log('Limpiando storage existente...');
+      const storage = new JsonDatabase();
+      this.manager = new BracketsManager(storage);
+      console.log('Storage limpiado y manager reinicializado');
 
       // Validar que participants no sea undefined o null
       if (!participants || !Array.isArray(participants)) {
@@ -562,10 +655,15 @@ export class BracketsService {
       const participantNames = participants.map((p, index) => {
         let name = '';
         
-        if (p.user?.username) {
-          name = p.user.username;
-        } else if (p.user?.firstName || p.user?.lastName) {
-          name = `${p.user?.firstName || ''} ${p.user?.lastName || ''}`.trim();
+        // Verificar si tiene estructura de evento (p.participant.user) o torneo (p.user)
+        const user = p.participant?.user || p.user;
+        
+        if (user?.username) {
+          name = user.username;
+        } else if (user?.firstName || user?.lastName) {
+          name = `${user?.firstName || ''} ${user?.lastName || ''}`.trim();
+        } else if (p.name) {
+          name = p.name;
         } else {
           name = `Participante ${p.id || index + 1}`;
         }
@@ -575,21 +673,35 @@ export class BracketsService {
           name = `Participante ${p.id || index + 1}`;
         }
         
-        console.log(`Participante ${index}: ${name}`);
+        console.log(`Participante ${index}: ${name} (estructura: ${user ? 'user encontrado' : 'user no encontrado'})`);
         return name;
       });
       
       console.log('Nombres de participantes finales:', participantNames);
 
-      // Configuración del bracket según el tipo de torneo
+      // Ajustar número de participantes a potencia de 2
+      const originalCount = participantNames.length;
+      const nextPowerOfTwo = Math.pow(2, Math.ceil(Math.log2(originalCount)));
+      
+      console.log(`Participantes originales: ${originalCount}, ajustando a potencia de 2: ${nextPowerOfTwo}`);
+      
+      // Agregar participantes "BYE" si es necesario
+      const adjustedParticipants = [...participantNames];
+      while (adjustedParticipants.length < nextPowerOfTwo) {
+        adjustedParticipants.push(`BYE ${adjustedParticipants.length - originalCount + 1}`);
+      }
+      
+      console.log('Participantes ajustados:', adjustedParticipants);
+
+      // Configuración del bracket según el tipo
       let bracketType: 'single_elimination' | 'double_elimination' | 'round_robin' = 'single_elimination';
       let settings: any = {
         balanceByes: true,
         seedOrdering: ['natural']
       };
 
-      // Determinar tipo de bracket basado en el formato del torneo
-      const normalizedType = tournamentType.toLowerCase().replace('_', '_');
+      // Determinar tipo de bracket basado en el formato
+      const normalizedType = type.toLowerCase().replace('_', '_');
       switch (normalizedType) {
         case 'single_elimination':
           bracketType = 'single_elimination';
@@ -617,37 +729,52 @@ export class BracketsService {
 
       // Crear el bracket
       const bracketData: CreateBracketDto = {
-        name: `Bracket Principal - Torneo ${tournamentId}`,
+        name: `Bracket Principal - ${entityType.charAt(0).toUpperCase() + entityType.slice(1)} ${id}`,
         type: bracketType,
-        participants: participantNames,
+        participants: adjustedParticipants, // Usar participantes ajustados
         seeding: 'natural',
         settings
       };
 
       console.log('Creando bracket con datos:', JSON.stringify(bracketData, null, 2));
-      const result = await this.createBracket(bracketData, tournamentId);
+      const result = await this.createBracket(bracketData, id);
       console.log('Bracket creado exitosamente:', result);
+
+      // Sincronizar con Prisma después de crear el bracket
+      try {
+        console.log(`=== SINCRONIZANDO CON PRISMA (${entityType.toUpperCase()}) ===`);
+        if (entityType === 'event') {
+          await this.syncBracketToPrisma(id, id); // Para eventos, usar eventId como segundo parámetro
+        } else {
+          await this.syncBracketToPrisma(id); // Para torneos, solo usar tournamentId
+        }
+        console.log('Sincronización con Prisma completada exitosamente');
+      } catch (syncError) {
+        console.error('Error en sincronización con Prisma:', syncError.message);
+        // No fallar la creación del bracket si falla la sincronización
+      }
 
       // Emitir notificación de bracket generado
       this.websocketGateway.emitTournamentCreated({
-        id: parseInt(tournamentId),
+        id: parseInt(id),
         name: bracketData.name,
         type: bracketType,
-        participants: participantNames,
+        participants: adjustedParticipants, // Usar participantes ajustados
         auto_generated: true
       });
 
-      console.log('=== FIN generateTournamentBracket EXITOSO ===');
+      console.log(`=== FIN generate${entityType.charAt(0).toUpperCase() + entityType.slice(1)}Bracket EXITOSO ===`);
       return {
         success: true,
-        message: `Bracket ${bracketType} generado automáticamente con ${participants.length} participantes`,
+        message: `Bracket ${bracketType} generado automáticamente con ${originalCount} participantes (ajustado a ${adjustedParticipants.length})`,
         bracket: result.stage,
         type: bracketType,
-        participantCount: participants.length
+        participantCount: adjustedParticipants.length,
+        originalParticipantCount: originalCount
       };
 
     } catch (error) {
-      console.log('=== ERROR en generateTournamentBracket ===');
+      console.log(`=== ERROR en generate${entityType.charAt(0).toUpperCase() + entityType.slice(1)}Bracket ===`);
       console.log('Error completo:', error);
       console.log('Error message:', error.message);
       console.log('Error stack:', error.stack);
@@ -669,7 +796,7 @@ export class BracketsService {
       }
       
       const stageId = Number(stages[0].id);
-      return await this.getBracketData(stageId);
+      return await this.getBracketDataByStageId(stageId);
     } catch (error) {
       throw new BadRequestException(`Error al obtener datos del bracket: ${error.message}`);
     }
@@ -737,64 +864,116 @@ export class BracketsService {
 
   /**
    * Sincronizar el bracket (almacenado en brackets-manager/JSON) hacia Prisma (Postgres)
-   * Crea Phase, PhaseGroup, Match y Set para el torneo indicado.
-   * Opcionalmente puede recibir un eventId; si no se provee, usa el primer evento del torneo
-   * o crea uno por defecto si el torneo no tiene eventos.
+   * Crea Phase, PhaseGroup, Match y Set para el torneo/evento indicado.
+   * Si se proporciona eventId, sincroniza directamente con ese evento.
+   * Si no, busca el primer evento del torneo o crea uno por defecto.
    */
-  async syncBracketToPrisma(tournamentId: string, eventId?: string) {
+  async syncBracketToPrisma(entityId: string, eventId?: string) {
     try {
-      // 1) Obtener torneo con eventos y participantes (incluye usuario)
-      const tournament = await this.prisma.tournament.findUnique({
-        where: { id: tournamentId },
-        include: {
-          events: true,
-          participants: {
-            include: {
-              user: true,
+      console.log('=== INICIO syncBracketToPrisma ===');
+      console.log('entityId:', entityId);
+      console.log('eventId:', eventId);
+
+      let tournament = null;
+      let targetEventId = eventId;
+
+      // Si se proporciona eventId, obtener el evento directamente
+      if (eventId) {
+        const event = await this.prisma.event.findUnique({
+          where: { id: eventId },
+          include: {
+            tournament: {
+              include: {
+                participants: {
+                  include: {
+                    user: true,
+                  },
+                },
+              },
+            },
+            participants: {
+              include: {
+                participant: {
+                  include: {
+                    user: true,
+                  }
+                }
+              },
             },
           },
-        },
-      });
+        });
 
-      if (!tournament) {
-        throw new BadRequestException('Torneo no encontrado');
+        if (!event) {
+          throw new BadRequestException('Evento no encontrado');
+        }
+
+        tournament = event.tournament;
+        targetEventId = event.id;
+        console.log('Sincronizando para evento específico:', targetEventId);
+      } else {
+        // Obtener torneo con eventos y participantes (incluye usuario)
+        tournament = await this.prisma.tournament.findUnique({
+          where: { id: entityId },
+          include: {
+            events: true,
+            participants: {
+              include: {
+                user: true,
+              },
+            },
+          },
+        });
+
+        if (!tournament) {
+          throw new BadRequestException('Torneo no encontrado');
+        }
+
+        // Determinar el evento destino
+        if (!targetEventId) {
+          targetEventId = tournament.events?.[0]?.id;
+        }
+        if (!targetEventId) {
+          // Crear un evento por defecto si no existe ninguno
+          const newEvent = await this.prisma.event.create({
+            data: {
+              name: `Evento automático de ${tournament.name}`,
+              slug: `auto-${tournament.slug}-${Date.now()}`,
+              game: tournament.game,
+              format: tournament.format,
+              type: tournament.type,
+              status: 'ACTIVE',
+              bracketType: 'SINGLE_ELIMINATION',
+              startDate: tournament.startDate,
+              registrationDeadline: tournament.endDate,
+              tournamentId: tournament.id,
+            },
+          });
+          targetEventId = newEvent.id;
+        }
+        console.log('Sincronizando para torneo:', entityId, 'evento:', targetEventId);
       }
 
-      // 2) Buscar datos en brackets-manager
-      const numericTournamentId = Math.abs(tournamentId.hashCode());
-      const stages = await this.manager.storage.select('stage', { tournament_id: numericTournamentId });
+      // 2) Buscar datos en brackets-manager usando el ID correcto
+      const numericId = Math.abs(entityId.hashCode());
+      console.log('Buscando stage con tournament_id:', numericId);
+      
+      const stages = await this.manager.storage.select('stage', { tournament_id: numericId });
       if (!stages || stages.length === 0) {
-        throw new BadRequestException('No se encontró un stage/bracket para este torneo');
+        throw new BadRequestException('No se encontró un stage/bracket para sincronizar');
       }
       const stage = stages[0];
+      console.log('Stage encontrado:', stage);
+
       const groups = await this.manager.storage.select('group', { stage_id: stage.id });
       const rounds = await this.manager.storage.select('round', { stage_id: stage.id });
       const matches = await this.manager.storage.select('match', { stage_id: stage.id });
       const bmParticipants = await this.manager.storage.select('participant', { tournament_id: stage.tournament_id });
 
-      // 3) Determinar el evento destino
-      let targetEventId = eventId;
-      if (!targetEventId) {
-        targetEventId = tournament.events?.[0]?.id;
-      }
-      if (!targetEventId) {
-        // Crear un evento por defecto si no existe ninguno
-        const newEvent = await this.prisma.event.create({
-          data: {
-            name: `Evento automático de ${tournament.name}`,
-            slug: `auto-${tournament.slug}-${Date.now()}`,
-            game: tournament.game,
-            format: tournament.format,
-            type: tournament.type,
-            status: 'ACTIVE',
-            bracketType: stage.type?.toUpperCase() === 'DOUBLE_ELIMINATION' ? 'DOUBLE_ELIMINATION' : (stage.type?.toUpperCase() === 'ROUND_ROBIN' ? 'ROUND_ROBIN' : 'SINGLE_ELIMINATION'),
-            startDate: tournament.startDate,
-            endDate: tournament.endDate,
-            tournamentId: tournament.id,
-          },
-        });
-        targetEventId = newEvent.id;
-      }
+      console.log('Datos del bracket:');
+      console.log('- Groups:', groups.length);
+      console.log('- Rounds:', rounds.length);
+      console.log('- Matches:', matches.length);
+      console.log('- Participants:', bmParticipants.length);
 
       // 4) Crear la Phase principal
       const phase = await this.prisma.phase.create({
@@ -808,6 +987,8 @@ export class BracketsService {
           eventId: targetEventId,
         },
       });
+
+      console.log('Phase creada:', phase.id);
 
       // 5) Crear PhaseGroups por cada grupo del stage
       const pgIdByGroupId = new Map<number, string>();

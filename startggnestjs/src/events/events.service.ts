@@ -37,7 +37,7 @@ export class EventsService {
           bracketType: createEventDto.bracketType || 'SINGLE_ELIMINATION',
           startingPhase: createEventDto.startingPhase,
           startDate: new Date(createEventDto.startDate),
-          endDate: createEventDto.endDate ? new Date(createEventDto.endDate) : null,
+          registrationDeadline: createEventDto.registrationDeadline ? new Date(createEventDto.registrationDeadline) : null,
           maxEntrants: createEventDto.maxEntrants,
           entryFee: createEventDto.entryFee,
           tournamentId: createEventDto.tournamentId
@@ -137,7 +137,7 @@ export class EventsService {
       Object.keys(updateEventDto).forEach(key => {
         const value = updateEventDto[key];
         if (value !== undefined) {
-          if (key === 'startDate' || key === 'endDate') {
+          if (key === 'startDate' || key === 'registrationDeadline') {
             updateData[key] = new Date(value);
           } else {
             updateData[key] = value;
@@ -171,7 +171,22 @@ export class EventsService {
       const event = await this.prisma.event.findUnique({
         where: { id },
         include: {
-          participants: true,
+          participants: {
+            include: {
+              participant: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      username: true,
+                      firstName: true,
+                      lastName: true
+                    }
+                  }
+                }
+              }
+            }
+          },
           phases: true
         }
       });
@@ -188,13 +203,26 @@ export class EventsService {
         throw new BadRequestException('Se necesitan al menos 2 participantes para iniciar el evento');
       }
 
-      // Generar el bracket usando el servicio de brackets
-      const bracket = await this.bracketsService.createBracket({
-        name: `${event.name} - Bracket`,
-        type: 'single_elimination',
-        participants: event.participants.map(p => p.participantId),
-        seeding: 'natural'
-      });
+      // Generar bracket automáticamente para el evento
+      let bracketResult = null;
+      try {
+        // Preparar datos de participantes con información del usuario
+        const participantsWithUser = event.participants.map(p => ({
+          id: p.id,
+          name: p.participant.user.username || `User ${p.participant.user.id}`,
+          user: p.participant.user,
+        }));
+
+        bracketResult = await this.bracketsService.generateEventBracket(
+          id,
+          participantsWithUser,
+          event.type || 'single_elimination'
+        );
+        console.log('Bracket generado exitosamente para evento:', id);
+      } catch (bracketError) {
+        console.error('Error generando brackets automáticamente para evento:', bracketError.message);
+        // No fallar el inicio del evento si falla la generación de brackets
+      }
 
       // Actualizar el estado del evento
       const updatedEvent = await this.prisma.event.update({
@@ -203,7 +231,22 @@ export class EventsService {
           status: EventStatus.ACTIVE
         },
         include: {
-          participants: true,
+          participants: {
+            include: {
+              participant: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      username: true,
+                      firstName: true,
+                      lastName: true
+                    }
+                  }
+                }
+              }
+            }
+          },
           phases: {
             include: {
               groups: {
@@ -218,7 +261,15 @@ export class EventsService {
 
       return {
         event: updatedEvent,
-        bracket: bracket
+        bracket: bracketResult ? {
+          generated: true,
+          type: bracketResult.type,
+          participantCount: bracketResult.participantCount,
+          message: bracketResult.message
+        } : {
+          generated: false,
+          message: 'Brackets no generados automáticamente. Pueden crearse manualmente.'
+        }
       };
     } catch (error) {
       if (error instanceof NotFoundException || error instanceof BadRequestException) {
@@ -310,11 +361,47 @@ export class EventsService {
       const event = await this.prisma.event.findUnique({
         where: { id },
         include: {
+          tournament: true,
+          participants: {
+            include: {
+              participant: {
+                include: {
+                  user: {
+                      select: {
+                        id: true,
+                        username: true,
+                        firstName: true,
+                        lastName: true,
+                      },
+                    },
+                }
+              }
+            }
+          },
           phases: {
             include: {
               groups: {
                 include: {
-                  sets: true
+                  sets: {
+                    include: {
+                      player1: {
+                        select: {
+                          id: true,
+                          username: true,
+                          firstName: true,
+                          lastName: true
+                        }
+                      },
+                      player2: {
+                        select: {
+                          id: true,
+                          username: true,
+                          firstName: true,
+                          lastName: true
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -326,12 +413,156 @@ export class EventsService {
         throw new NotFoundException(`Evento con ID ${id} no encontrado`);
       }
 
-      return event.phases;
+      // Verificar si el evento tiene brackets disponibles
+      const hasBracket = event.phases && event.phases.length > 0;
+
+      // Obtener participantes del evento
+      const participants = event.participants || [];
+
+      if (!hasBracket) {
+        return {
+          success: false,
+          message: 'El evento aún no tiene brackets disponibles.',
+          hasBracket: false,
+          event: {
+            id: event.id,
+            name: event.name,
+            participantCount: participants.length
+          }
+        };
+      }
+
+      // Convertir phases/groups/sets a formato de matches
+      const matches = [];
+      const rounds = [];
+      let matchId = 1;
+
+      event.phases.forEach((phase, phaseIndex) => {
+        phase.groups.forEach((group, groupIndex) => {
+          group.sets.forEach((set, setIndex) => {
+            matches.push({
+              id: matchId++,
+              phaseId: phase.id,
+              groupId: group.id,
+              setId: set.id,
+              participant1: set.player1 ? {
+                id: set.player1.id,
+                user: set.player1
+              } : null,
+              participant2: set.player2 ? {
+                id: set.player2.id,
+                user: set.player2
+              } : null,
+              score1: set.player1Score || 0,
+              score2: set.player2Score || 0,
+              status: set.status || 'pending',
+              round: groupIndex + 1
+            });
+          });
+        });
+      });
+
+      return {
+        success: true,
+        hasBracket: true,
+        data: {
+          event: {
+            id: event.id,
+            name: event.name,
+            type: 'single_elimination', // Por defecto
+            tournament: event.tournament
+          },
+          participants: participants.map(p => ({
+            id: p.id,
+            user: p.participant.user,
+            eventId: p.eventId
+          })),
+          matches: matches,
+          rounds: rounds,
+          groups: event.phases.map(phase => phase.groups).flat(),
+          phases: event.phases
+        }
+      };
     } catch (error) {
       if (error instanceof NotFoundException) {
         throw error;
       }
       throw new BadRequestException('Error al obtener el bracket del evento: ' + error.message);
+    }
+  }
+
+  /**
+   * Generar bracket para un evento específico
+   */
+  async generateEventBracket(eventId: string) {
+    try {
+      // Obtener el evento con participantes
+      const event = await this.prisma.event.findUnique({
+        where: { id: eventId },
+        include: {
+          participants: {
+            include: {
+              participant: {
+                include: {
+                  user: true,
+                }
+              }
+            }
+          },
+          tournament: true,
+        },
+      });
+
+      if (!event) {
+        throw new NotFoundException(`Evento con ID ${eventId} no encontrado`);
+      }
+
+      if (event.participants.length < 2) {
+        throw new BadRequestException('El evento debe tener al menos 2 participantes para generar un bracket');
+      }
+
+      // Preparar datos de participantes
+      const participants = event.participants.map(p => ({
+        id: p.id,
+        name: p.participant.user.username || `User ${p.participant.user.id}`,
+        user: p.participant.user,
+      }));
+
+      console.log('Generando bracket para evento:', eventId);
+      console.log('Participantes:', participants.length);
+
+      // Generar bracket usando el servicio de brackets
+      const bracketResult = await this.bracketsService.generateEventBracket(
+        eventId,
+        participants,
+        event.type
+      );
+
+      if (bracketResult.success) {
+        // Actualizar el estado del evento
+        await this.prisma.event.update({
+          where: { id: eventId },
+          data: {
+            status: 'ACTIVE',
+            updatedAt: new Date(),
+          },
+        });
+
+        return {
+          success: true,
+          message: 'Bracket generado exitosamente',
+          bracket: bracketResult.bracket,
+          type: bracketResult.type,
+          participantCount: bracketResult.participantCount,
+        };
+      } else {
+        throw new BadRequestException(bracketResult.message || 'Error al generar el bracket');
+      }
+    } catch (error) {
+      if (error instanceof NotFoundException || error instanceof BadRequestException) {
+        throw error;
+      }
+      throw new BadRequestException('Error al generar bracket del evento: ' + error.message);
     }
   }
 
@@ -582,7 +813,7 @@ export class EventsService {
           slug: startggEventData.slug || event.slug,
           game: startggEventData.videogame?.name || event.game,
           startDate: startggEventData.startAt ? new Date(startggEventData.startAt * 1000) : event.startDate,
-          endDate: startggEventData.startAt ? new Date(startggEventData.startAt * 1000) : event.endDate,
+          registrationDeadline: startggEventData.startAt ? new Date(startggEventData.startAt * 1000) : event.registrationDeadline,
           maxEntrants: startggEventData.numEntrants || event.maxEntrants,
           // Agregar campo para almacenar ID de Start.gg si no existe
           // startggEventId: startggEventId

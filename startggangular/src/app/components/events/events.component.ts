@@ -60,7 +60,7 @@ import { AuthService } from '../../services/auth.service';
                   Ver Detalles
                 </button>
                 <button (click)="attendEvent(event.id)" class="btn btn-primary">
-                  Asistir
+                  Participar
                 </button>
               </div>
             </div>

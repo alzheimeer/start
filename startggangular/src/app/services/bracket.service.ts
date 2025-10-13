@@ -62,6 +62,11 @@ export class BracketService {
     return this.apiService.get<ApiResponse<Bracket>>(`${this.endpoint}/tournament/${tournamentId}`, params);
   }
 
+  getEventBracket(eventId: string, phaseId?: string): Observable<ApiResponse<Bracket>> {
+    const params = phaseId ? { phaseId } : {};
+    return this.apiService.get<ApiResponse<Bracket>>(`${this.endpoint}/event/${eventId}`, params);
+  }
+
   getBracketById(id: string): Observable<ApiResponse<Bracket>> {
     return this.apiService.get<ApiResponse<Bracket>>(`${this.endpoint}/${id}`);
   }
@@ -69,6 +74,13 @@ export class BracketService {
   generateBracket(tournamentId: string, phaseId: string): Observable<ApiResponse<Bracket>> {
     return this.apiService.post<ApiResponse<Bracket>>(`${this.endpoint}/generate`, {
       tournamentId,
+      phaseId
+    });
+  }
+
+  generateEventBracket(eventId: string, phaseId: string): Observable<ApiResponse<Bracket>> {
+    return this.apiService.post<ApiResponse<Bracket>>(`${this.endpoint}/generate-event`, {
+      eventId,
       phaseId
     });
   }

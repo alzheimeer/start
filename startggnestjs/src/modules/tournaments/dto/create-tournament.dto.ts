@@ -1,5 +1,5 @@
 import { IsString, IsOptional, IsBoolean, IsDateString, IsNumber, IsEnum, Min, Max } from 'class-validator';
-import { TournamentType, TournamentFormat } from '@prisma/client';
+import { TournamentType, TournamentFormat, TournamentStructure } from '@prisma/client';
 
 export class CreateTournamentDto {
   @IsString()
@@ -12,14 +12,21 @@ export class CreateTournamentDto {
   @IsString()
   description?: string;
 
+  @IsOptional()
+  @IsEnum(TournamentStructure)
+  tournamentType?: TournamentStructure;
+
+  @IsOptional()
   @IsString()
-  game: string;
+  game?: string;
 
+  @IsOptional()
   @IsEnum(TournamentFormat)
-  format: TournamentFormat;
+  format?: TournamentFormat;
 
+  @IsOptional()
   @IsEnum(TournamentType)
-  type: TournamentType;
+  type?: TournamentType;
 
   @IsDateString()
   startDate: string;

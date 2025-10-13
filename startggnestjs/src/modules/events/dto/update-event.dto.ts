@@ -14,5 +14,5 @@ export class UpdateEventDto extends PartialType(CreateEventDto) {
 
   @IsOptional()
   @IsDateString()
-  endDate?: string;
+  registrationDeadline?: string;
 }

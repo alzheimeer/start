@@ -17,6 +17,7 @@ export interface TournamentData {
   matches: any[];
   rounds: any[];
   groups?: any[];
+  bracket?: any; // Agregar propiedad bracket opcional
 }
 
 export interface MatchUpdate {
@@ -41,6 +42,8 @@ export interface MatchUpdate {
 })
 export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() tournamentId?: string;
+  @Input() eventId?: string;
+  @Input() type: 'tournament' | 'event' = 'tournament';
   @Input() interactive: boolean = true;
   @Input() showParticipantImages: boolean = false;
   
@@ -68,7 +71,42 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
 
   ngOnInit() {
     console.log('BracketViewer component initialized');
-    console.log('Tournament ID:', this.tournamentId);
+    
+    // Obtener IDs desde la ruta
+    this.routeTournamentId = this.route.snapshot.paramMap.get('tournamentId');
+    const routeEventId = this.route.snapshot.paramMap.get('eventId');
+    
+    console.log('Route Tournament ID:', this.routeTournamentId);
+    console.log('Route Event ID:', routeEventId);
+    console.log('Input Tournament ID:', this.tournamentId);
+    console.log('Input Event ID:', this.eventId);
+    
+    // Determinar el tipo y ID final basado en los parámetros
+    let finalId: string | null = null;
+    
+    if (routeEventId) {
+      this.type = 'event';
+      this.eventId = routeEventId;
+      finalId = routeEventId;
+      console.log('Using Event ID from route:', finalId);
+    } else if (this.routeTournamentId) {
+      // Primero intentar detectar automáticamente si es evento o torneo
+      finalId = this.routeTournamentId;
+      console.log('Auto-detecting type for ID:', finalId);
+      this.autoDetectType(finalId);
+      return; // La detección automática llamará a loadTournament
+    } else if (this.eventId) {
+      this.type = 'event';
+      finalId = this.eventId;
+      console.log('Using Event ID from input:', finalId);
+    } else if (this.tournamentId) {
+      this.type = 'tournament';
+      finalId = this.tournamentId;
+      console.log('Using Tournament ID from input:', finalId);
+    }
+    
+    console.log('Final ID:', finalId);
+    console.log('Final Type:', this.type);
     console.log('Window object:', typeof window);
     console.log('BracketsViewer available:', typeof (window as any).bracketsViewer);
     
@@ -78,18 +116,12 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
       console.log('Window.bracketsViewer:', (window as any).bracketsViewer);
     }, 1000);
     
-    // Obtener tournamentId desde la ruta
-    this.routeTournamentId = this.route.snapshot.paramMap.get('tournamentId');
-    
-    // Usar el tournamentId de la ruta o el pasado como Input
-    const finalTournamentId = this.routeTournamentId || this.tournamentId;
-    
-    if (finalTournamentId) {
-      this.tournamentId = finalTournamentId;
+    if (finalId) {
       this.setupWebSocketSubscriptions();
-      this.loadTournament();
+      this.loadBracketData();
     } else {
-      this.error = 'ID de torneo no válido';
+      this.error = `ID de ${this.type === 'tournament' ? 'torneo' : 'evento'} no válido`;
+      console.error('No se pudo obtener un ID válido para cargar el bracket');
     }
   }
 
@@ -102,7 +134,7 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
 
   ngOnDestroy() {
     this.subscriptions.forEach(sub => sub.unsubscribe());
-    if (this.websocketService.isConnected() && this.tournamentId) {
+    if (this.websocketService.isConnected() && this.tournamentId && this.type === 'tournament') {
       this.websocketService.leaveTournament(this.tournamentId);
     }
   }
@@ -235,9 +267,46 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
     };
   }
 
-  async loadTournament() {
-    if (!this.tournamentId) {
-      this.error = 'ID de torneo no válido';
+  async autoDetectType(id: string) {
+    console.log('Auto-detecting type for ID:', id);
+    
+    try {
+      // Primero intentar como evento
+      const eventResponse = await this.apiService.getEvent(id).toPromise();
+      if (eventResponse && eventResponse.success) {
+        console.log('ID detected as event:', id);
+        this.type = 'event';
+        this.eventId = id;
+        this.loadBracketData();
+        return;
+      }
+    } catch (eventError) {
+      console.log('Not an event, trying as tournament...');
+    }
+    
+    try {
+      // Si no es evento, intentar como torneo
+      const tournamentResponse = await this.apiService.getTournament(id).toPromise();
+      if (tournamentResponse && tournamentResponse.success) {
+        console.log('ID detected as tournament:', id);
+        this.type = 'tournament';
+        this.tournamentId = id;
+        this.loadBracketData();
+        return;
+      }
+    } catch (tournamentError) {
+      console.log('Not a tournament either');
+    }
+    
+    // Si no es ni evento ni torneo
+    this.error = `ID ${id} no corresponde a un evento o torneo válido`;
+  }
+
+  async loadBracketData() {
+    const currentId = this.type === 'tournament' ? this.tournamentId : this.eventId;
+    
+    if (!currentId) {
+      this.error = `ID de ${this.type === 'tournament' ? 'torneo' : 'evento'} no válido`;
       return;
     }
 
@@ -245,49 +314,93 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
     this.error = null;
 
     try {
-      console.log('Loading tournament with ID:', this.tournamentId);
+      console.log(`Loading ${this.type} with ID:`, currentId);
       
       // Intentar cargar datos del backend
       try {
-        const bracketResponse = await this.apiService.getTournamentBracket(this.tournamentId).toPromise();
-        console.log('Tournament data received:', bracketResponse);
+        const bracketResponse = this.type === 'tournament' 
+          ? await this.apiService.getTournamentBracket(currentId).toPromise()
+          : await this.apiService.getEventBracket(currentId).toPromise();
+          
+        console.log(`${this.type} data received:`, bracketResponse);
 
-        if (bracketResponse.success && bracketResponse.hasBracket) {
+        // Para eventos, la respuesta viene directamente sin wrapper success/hasBracket
+        if (this.type === 'event') {
+          // La respuesta del endpoint /brackets/event/:eventId viene directamente
+          if (bracketResponse && bracketResponse.hasGeneratedBracket) {
+            const bracketData = bracketResponse;
+            console.log('Estructura de datos del backend (evento):', bracketData);
+            
+            // Validar que tenemos los datos mínimos necesarios
+            if (!bracketData.participants || bracketData.participants.length === 0) {
+              throw new Error('No hay participantes en el evento');
+            }
+            
+            // Los matches están en bracketData.bracket.match, no en bracketData.data.match
+            if (!bracketData.bracket || !bracketData.bracket.match || bracketData.bracket.match.length === 0) {
+              throw new Error('No hay matches generados para este evento');
+            }
+            
+            this.tournament = {
+              id: bracketData.event?.id || currentId,
+              name: bracketData.event?.name || 'Evento',
+              type: bracketData.event?.bracketType || 'single_elimination',
+              participants: bracketData.participants || [],
+              matches: bracketData.bracket?.match || [],
+              rounds: bracketData.bracket?.round || [],
+              groups: bracketData.bracket?.group || [],
+              bracket: bracketData.bracket // Agregar el bracket completo para acceder a los participantes del bracket
+            } as any;
+
+            console.log('Evento procesado:', this.tournament);
+            console.log('Participantes:', this.tournament?.participants);
+            console.log('Matches:', this.tournament?.matches);
+          } else {
+            throw new Error('El evento no tiene brackets generados. Inicia el evento primero.');
+          }
+        } else if (bracketResponse.success && bracketResponse.hasBracket) {
+          // Para torneos, mantener la lógica original
           const bracketData = bracketResponse.data;
           console.log('Estructura de datos del backend:', bracketData);
           
           // Validar que tenemos los datos mínimos necesarios
           if (!bracketData.participants || bracketData.participants.length === 0) {
-            throw new Error('No hay participantes en el torneo');
+            throw new Error(`No hay participantes en el ${this.type === 'tournament' ? 'torneo' : 'evento'}`);
           }
           
           if (!bracketData.matches || bracketData.matches.length === 0) {
-            throw new Error('No hay matches generados para este torneo');
+            throw new Error(`No hay matches generados para este ${this.type === 'tournament' ? 'torneo' : 'evento'}`);
           }
           
           this.tournament = {
-            id: bracketData.tournament?.id || this.tournamentId!,
-            name: bracketData.tournament?.name || 'Torneo',
-            type: bracketData.tournament?.type || 'single_elimination',
+            id: bracketData.tournament?.id || bracketData.event?.id || currentId,
+            name: bracketData.tournament?.name || bracketData.event?.name || (this.type === 'tournament' ? 'Torneo' : 'Evento'),
+            type: bracketData.tournament?.type || bracketData.event?.type || 'single_elimination',
             participants: bracketData.participants || [],
             matches: bracketData.matches || [],
             rounds: bracketData.rounds || [],
             groups: bracketData.groups || []
           };
 
-          console.log('Tournament procesado:', this.tournament);
+          console.log(`${this.type} procesado:`, this.tournament);
           console.log('Participantes:', this.tournament?.participants);
           console.log('Matches:', this.tournament?.matches);
 
-          // Unirse al torneo en WebSocket
-          this.websocketService.joinTournament(this.tournamentId!);
+          // Unirse al torneo/evento en WebSocket
+          if (this.type === 'tournament') {
+            this.websocketService.joinTournament(currentId);
+          }
         } else {
-          if (!bracketResponse.success) {
-            throw new Error(bracketResponse.message || 'Error al obtener datos del torneo');
-          } else if (!bracketResponse.hasBracket) {
-            throw new Error('El torneo no tiene brackets generados. Inicia el torneo primero.');
+          if (this.type === 'tournament') {
+            if (!bracketResponse.success) {
+              throw new Error(bracketResponse.message || `Error al obtener datos del ${this.type === 'tournament' ? 'torneo' : 'evento'}`);
+            } else if (!bracketResponse.hasBracket) {
+              throw new Error(`El ${this.type === 'tournament' ? 'torneo' : 'evento'} no tiene brackets generados. Inicia el ${this.type === 'tournament' ? 'torneo' : 'evento'} primero.`);
+            } else {
+              throw new Error('No hay datos de bracket disponibles');
+            }
           } else {
-            throw new Error('No hay datos de bracket disponibles');
+            throw new Error('El evento no tiene brackets generados. Inicia el evento primero.');
           }
         }
       } catch (backendError: any) {
@@ -297,7 +410,7 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
         if (backendError.status === 0 || backendError.name === 'HttpErrorResponse') {
           this.error = 'No se puede conectar al servidor. Verifica que el backend esté ejecutándose en el puerto 8081.';
         } else if (backendError.status === 404) {
-          this.error = 'Torneo no encontrado. Verifica que el ID del torneo sea correcto.';
+          this.error = `${this.type === 'tournament' ? 'Torneo' : 'Evento'} no encontrado. Verifica que el ID sea correcto.`;
         } else if (backendError.status === 400) {
           this.error = backendError.error?.message || 'Error en la solicitud. El torneo puede no tener brackets generados.';
         } else {
@@ -373,9 +486,53 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
         return;
       }
 
-      // Los datos del backend ya vienen en el formato correcto de brackets-manager
+      // Los datos del backend necesitan mapeo de IDs de participantes
       // Obtener el stage_id de los matches para crear el stage correcto
       const stageId = this.tournament.matches.length > 0 ? this.tournament.matches[0].stage_id : 1;
+      
+      // El backend genera participantes del bracket que incluyen BYEs
+      // Necesitamos usar los participantes del bracket, no solo los participantes reales
+      const bracketParticipants = (this.tournament as any).bracket?.participant || [];
+      
+      // Crear un mapa de IDs reales a nombres de usuario para mostrar nombres correctos
+      const realParticipantsMap = new Map<string, string>();
+      this.tournament.participants.forEach(participant => {
+        const displayName = participant.user?.username || participant.user?.firstName || participant.name || `Participante ${participant.id}`;
+        realParticipantsMap.set(participant.id, displayName);
+      });
+      
+      console.log('Mapa de participantes reales:', Array.from(realParticipantsMap.entries()));
+      
+      // Transformar participantes del bracket al formato esperado por brackets-viewer
+      // La librería espera participantes con estructura { id, name }
+      const formattedParticipants = bracketParticipants.map((participant: any) => {
+        let displayName = participant.name || `Participante ${participant.id}`;
+        
+        // Si el nombre del participante del bracket contiene un ID real, usar el nombre real
+        if (participant.name && participant.name.startsWith('Participante ')) {
+          const realId = participant.name.replace('Participante ', '');
+          if (realParticipantsMap.has(realId)) {
+            displayName = realParticipantsMap.get(realId)!;
+          }
+        }
+        
+        return {
+          id: participant.id, // Usar el ID del bracket (100, 101, 102, etc.)
+          name: displayName
+        };
+      });
+      
+      console.log('Participantes del bracket:', bracketParticipants.slice(0, 3));
+      console.log('Participantes formateados:', formattedParticipants.slice(0, 3));
+      
+      // Ya no necesitamos mapeo porque usamos directamente los IDs del bracket
+      console.log('Total participantes en bracket:', formattedParticipants.length);
+      
+      // Ya no necesitamos mapear los matches porque usamos directamente los IDs del bracket
+      // Los matches ya tienen los IDs correctos (100, 101, 102, etc.) que coinciden con los participantes del bracket
+      const mappedMatches = this.tournament.matches;
+      
+      console.log('Matches sin mapeo:', mappedMatches.slice(0, 2));
       
       const bracketData = {
         stages: [{
@@ -389,8 +546,8 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
             grandFinal: 'simple'
           }
         }],
-        participants: this.tournament.participants || [],
-        matches: this.tournament.matches || [],
+        participants: formattedParticipants, // Usar participantes formateados
+        matches: mappedMatches,
         groups: (this.tournament as any).groups || [],
         rounds: this.tournament.rounds || [],
         matchGames: [] // Requerido por la API
@@ -542,7 +699,7 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
 
   private handleMatchUpdate(update: MatchUpdate) {
     // Recargar el bracket con los nuevos datos
-    this.loadTournament();
+    this.loadBracketData();
   }
 
   private handleBracketProgression(progression: any) {
@@ -561,7 +718,7 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
 
   // Métodos públicos para control externo
   public refreshBracket() {
-    this.loadTournament();
+    this.loadBracketData();
   }
 
   public setTournament(tournamentId: number) {
@@ -576,8 +733,23 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
       }
       // Establecer nuevo ID
       this.tournamentId = tournamentId;
+      this.type = 'tournament';
       // Cargar nuevo torneo
-      this.loadTournament();
+      this.loadBracketData();
+    }
+  }
+
+  public setEvent(eventId: string) {
+    if (this.eventId !== eventId) {
+      // Desconectar del torneo anterior si existe
+      if (this.tournamentId) {
+        this.websocketService.leaveTournament(this.tournamentId);
+      }
+      // Establecer nuevo ID
+      this.eventId = eventId;
+      this.type = 'event';
+      // Cargar nuevo evento
+      this.loadBracketData();
     }
   }
 
@@ -640,8 +812,8 @@ export class BracketViewerComponent implements OnInit, OnDestroy, AfterViewInit 
       this.closeMatchModal();
       
       // Recargar el bracket para mostrar los cambios
-      console.log('[BRACKET DEBUG] Reloading tournament data');
-      this.loadTournament();
+      console.log('[BRACKET DEBUG] Reloading bracket data');
+      this.loadBracketData();
       
       // Mostrar mensaje de éxito
       alert('Resultado guardado exitosamente!');

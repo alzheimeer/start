@@ -87,7 +87,7 @@ export class ApiService {
   }
 
   updateEvent(id: string, event: any) {
-    return this.http.put<any>(`${this.baseUrl}/events/${id}`, event, { headers: this.getHeaders() });
+    return this.http.patch<any>(`${this.baseUrl}/events/${id}`, event, { headers: this.getHeaders() });
   }
 
   deleteEvent(id: string) {
@@ -110,9 +110,17 @@ export class ApiService {
     return this.http.get<any>(`${this.baseUrl}/events/slug/${slug}`, { headers: this.getHeaders() });
   }
 
+  startEvent(id: string) {
+    return this.http.post<any>(`${this.baseUrl}/events/${id}/start`, {}, { headers: this.getHeaders() });
+  }
+
   // Bracket endpoints
   getTournamentBracket(tournamentId: string) {
     return this.http.get<any>(`${this.baseUrl}/tournaments/${tournamentId}/bracket`, { headers: this.getHeaders() });
+  }
+
+  getEventBracket(eventId: string) {
+    return this.http.get<any>(`${this.baseUrl}/brackets/event/${eventId}`, { headers: this.getHeaders() });
   }
 
   // Match endpoints

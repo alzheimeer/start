@@ -37,6 +37,25 @@ export class TournamentsService {
       }
     }
 
+    // Validaciones específicas según el tipo de torneo
+    const tournamentType = createTournamentDto.tournamentType || 'SIMPLE';
+    
+    if (tournamentType === 'SIMPLE') {
+      // Para torneos simples, los campos game, format, type y maxParticipants son requeridos
+      if (!createTournamentDto.game) {
+        throw new BadRequestException('El campo "Juego" es requerido para torneos simples');
+      }
+      if (!createTournamentDto.format) {
+        throw new BadRequestException('El campo "Formato" es requerido para torneos simples');
+      }
+      if (!createTournamentDto.type) {
+        throw new BadRequestException('El campo "Tipo" es requerido para torneos simples');
+      }
+      if (!createTournamentDto.maxParticipants) {
+        throw new BadRequestException('El campo "Máximo Participantes" es requerido para torneos simples');
+      }
+    }
+
     // Verificar que el slug sea único
     const existingTournament = await this.prisma.tournament.findUnique({
       where: { slug: createTournamentDto.slug }
@@ -51,6 +70,7 @@ export class TournamentsService {
         name: createTournamentDto.name,
         slug: createTournamentDto.slug,
         description: createTournamentDto.description,
+        tournamentType: tournamentType,
         game: createTournamentDto.game,
         format: createTournamentDto.format,
         type: createTournamentDto.type,
@@ -595,51 +615,108 @@ export class TournamentsService {
    * Devuelve hasBracket=true si el torneo está en progreso/completado y existe bracket generado.
    */
   async getTournamentBracket(id: string) {
-    // Verificar que el torneo existe
-    const tournament = await this.prisma.tournament.findUnique({
-      where: { id },
-      include: {
-        participants: true,
-      },
-    });
+    return this.getBracket(id, 'tournament');
+  }
 
-    if (!tournament) {
-      throw new NotFoundException('Torneo no encontrado');
+  /**
+   * Obtener información de bracket para un evento
+   * Devuelve hasBracket=true si el evento está en progreso/completado y existe bracket generado.
+   */
+  async getEventBracket(id: string) {
+    return this.getBracket(id, 'event');
+  }
+
+  /**
+   * Método genérico para obtener información de bracket (torneo o evento)
+   */
+  private async getBracket(id: string, type: 'tournament' | 'event') {
+    let entity;
+    let entityName;
+    let participants;
+
+    if (type === 'tournament') {
+      // Verificar que el torneo existe
+      entity = await this.prisma.tournament.findUnique({
+        where: { id },
+        include: {
+          participants: true,
+        },
+      });
+
+      if (!entity) {
+        throw new NotFoundException('Torneo no encontrado');
+      }
+
+      entityName = 'torneo';
+      participants = entity.participants;
+    } else {
+      // Verificar que el evento existe
+      entity = await this.prisma.event.findUnique({
+        where: { id },
+        include: {
+          participants: {
+            include: {
+              participant: {
+                include: {
+                  user: {
+                    select: {
+                      id: true,
+                      username: true,
+                      firstName: true,
+                      lastName: true,
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+      });
+
+      if (!entity) {
+        throw new NotFoundException('Evento no encontrado');
+      }
+
+      entityName = 'evento';
+      participants = entity.participants?.map(ep => ep.participant) || [];
     }
 
-    // Un bracket solo está disponible si el torneo está iniciado o completado
+    // Un bracket solo está disponible si la entidad está iniciada o completada
     const hasBracketByStatus =
-      tournament.status === TournamentStatus.IN_PROGRESS ||
-      tournament.status === TournamentStatus.COMPLETED;
+      entity.status === TournamentStatus.IN_PROGRESS ||
+      entity.status === TournamentStatus.COMPLETED;
 
     if (!hasBracketByStatus) {
       return {
         success: false,
         hasBracket: false,
         message:
-          'El torneo aún no tiene brackets disponibles. Debe estar iniciado para generar brackets.',
-        tournament: {
-          id: tournament.id,
-          name: tournament.name,
-          status: tournament.status,
-          participantCount: tournament.participants.length,
+          `El ${entityName} aún no tiene brackets disponibles. Debe estar iniciado para generar brackets.`,
+        [type]: {
+          id: entity.id,
+          name: entity.name,
+          status: entity.status,
+          participantCount: participants.length,
         },
       };
     }
 
     // Intentar obtener el bracket generado desde BracketsService
     try {
-      const bracketData = await this.bracketsService.getTournamentByStringId(id);
+      const bracketData = type === 'tournament' 
+        ? await this.bracketsService.getTournamentByStringId(id)
+        : await this.bracketsService.getEventByStringId(id);
+        
       if (bracketData?.success && bracketData?.bracket) {
         return {
           success: true,
           hasBracket: true,
           data: {
-            tournament: {
-              id: tournament.id,
-              name: tournament.name,
-              status: tournament.status,
-              type: tournament.type,
+            [type]: {
+              id: entity.id,
+              name: entity.name,
+              status: entity.status,
+              type: entity.type,
             },
             participants: bracketData.bracket.participant || [],
             matches: bracketData.bracket.match || [],
@@ -656,15 +733,15 @@ export class TournamentsService {
       success: true,
       hasBracket: false,
       message:
-        'Torneo encontrado pero no tiene bracket generado. Use el endpoint de generación de brackets.',
+        `${entityName.charAt(0).toUpperCase() + entityName.slice(1)} encontrado pero no tiene bracket generado. Use el endpoint de generación de brackets.`,
       data: {
-        tournament: {
-          id: tournament.id,
-          name: tournament.name,
-          status: tournament.status,
-          type: tournament.type,
+        [type]: {
+          id: entity.id,
+          name: entity.name,
+          status: entity.status,
+          type: entity.type,
         },
-        participants: tournament.participants.map((p: any) => ({
+        participants: participants.map((p: any) => ({
           id: p.id,
           name: (p as any).user?.username || '',
           seed: p.seed || 0,

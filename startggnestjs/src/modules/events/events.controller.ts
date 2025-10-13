@@ -52,8 +52,13 @@ export class EventsController {
   }
 
   @Get('tournament/:tournamentId')
-  async getEventsByTournament(@Param('tournamentId') tournamentId: string) {
-    const events = await this.eventsService.getEventsByTournament(tournamentId);
+  @UseGuards(JwtAuthGuard)
+  async getEventsByTournament(
+    @Param('tournamentId') tournamentId: string,
+    @Request() req: any
+  ) {
+    const userId = req?.user?.id;
+    const events = await this.eventsService.getEventsByTournament(tournamentId, userId);
     
     return {
       success: true,
@@ -144,6 +149,40 @@ export class EventsController {
       message: 'Te has registrado al evento exitosamente',
       data: result,
     };
+  }
+
+  @Post(':id/start')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async startEvent(@Param('id') id: string, @Request() req: any) {
+    const result = await this.eventsService.startEvent(id, req.user.id);
+    
+    return {
+      success: true,
+      message: 'Evento iniciado exitosamente',
+      data: result,
+    };
+  }
+
+  @Post(':id/generate-bracket')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async generateEventBracket(@Param('id') id: string, @Request() req: any) {
+    try {
+      const result = await this.eventsService.generateEventBracket(id, req.user.id);
+      
+      return {
+        success: true,
+        message: 'Bracket generado exitosamente',
+        data: result,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        message: error.message || 'Error al generar el bracket',
+        error: error.message,
+      };
+    }
   }
 
   @Delete(':id')

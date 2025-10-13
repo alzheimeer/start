@@ -292,6 +292,23 @@ export class EventsController {
   }
 
   /**
+   * Generar bracket para un evento manualmente
+   */
+  @Post(':id/generate-bracket')
+  @UseGuards(JwtAuthGuard)
+  @HttpCode(HttpStatus.OK)
+  async generateEventBracket(@Param('id') id: string) {
+    if (!id || id.trim() === '') {
+      throw new BadRequestException('Event ID is required');
+    }
+    try {
+      return await this.eventsService.generateEventBracket(id);
+    } catch (error) {
+      throw new BadRequestException(`Error generating event bracket: ${error.message}`);
+    }
+  }
+
+  /**
    * Crear una nueva fase en un evento
    */
   @Post(':id/phases')

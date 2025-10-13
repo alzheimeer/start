@@ -177,4 +177,17 @@ export class TournamentsController {
       throw new BadRequestException(`Error getting tournament bracket: ${error.message}`);
     }
   }
+
+  /**
+   * Obtener el bracket de un evento
+   */
+  @Get('events/:id/bracket')
+  async getEventBracket(@Param('id') id: string) {
+    try {
+      const result = await this.tournamentsService.getEventBracket(id);
+      return result;
+    } catch (error) {
+      throw new BadRequestException(`Error getting event bracket: ${error.message}`);
+    }
+  }
 }

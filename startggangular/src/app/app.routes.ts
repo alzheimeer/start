@@ -30,7 +30,7 @@ export const routes: Routes = [
     canActivate: [AuthGuard]
   },
   
-  // Bracket viewer route
+  // Bracket viewer routes
   {
     path: 'bracket/:tournamentId',
     component: BracketViewerComponent,
@@ -40,6 +40,11 @@ export const routes: Routes = [
   { path: 'events/create', component: EventFormComponent, canActivate: [AuthGuard] },
   { path: 'events/edit/:id', component: EventFormComponent, canActivate: [AuthGuard] },
   { path: 'events/:id', component: EventDetailComponent, canActivate: [AuthGuard] },
+  {
+    path: 'events/:eventId/bracket',
+    component: BracketViewerComponent,
+    canActivate: [AuthGuard]
+  },
   { path: 'test', component: TestComponent },
   { path: 'websocket-test', component: WebsocketTestComponent },
   { path: '**', redirectTo: '/login' }

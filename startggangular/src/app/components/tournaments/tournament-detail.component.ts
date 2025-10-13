@@ -78,11 +78,12 @@ import { AuthService } from '../../services/auth.service';
             
             <!-- Botones para organizadores -->
             <div *ngIf="isOwner" class="organizer-actions">
+              <!-- Botón Iniciar Torneo: solo para torneos sencillos (sin eventos) -->
               <button 
                 (click)="startTournament()" 
                 class="btn btn-success btn-large"
                 [disabled]="!canStartTournament()"
-                *ngIf="tournament.status === 'UPCOMING'"
+                *ngIf="tournament.status === 'UPCOMING' && !hasEvents()"
               >
                 🚀 Iniciar Torneo
               </button>
@@ -96,21 +97,14 @@ import { AuthService } from '../../services/auth.service';
               </button>
             </div>
             
-            <!-- Botones para todos -->
-            <div class="common-actions">
+            <!-- Botones para todos: solo en torneos sencillos -->
+            <div class="common-actions" *ngIf="!hasEvents()">
               <button 
                 (click)="viewBracket()" 
                 class="btn btn-secondary btn-large"
                 [disabled]="!hasBracket()"
               >
                 🏆 Ver Bracket
-              </button>
-              
-              <button 
-                (click)="viewEvents()" 
-                class="btn btn-outline btn-large"
-              >
-                📋 Ver Eventos
               </button>
             </div>
           </div>
@@ -152,6 +146,86 @@ import { AuthService } from '../../services/auth.service';
                      </div>
                    </div>
                  </div>
+              </section>
+
+              <!-- Sección de Eventos del Torneo -->
+              <section class="info-section" *ngIf="events.length > 0">
+                <h2>🎮 Eventos del Torneo ({{ events.length }})</h2>
+                <div class="events-grid">
+                  <div class="event-card" *ngFor="let event of events">
+                    <div class="event-header">
+                      <h3>{{ event.name }}</h3>
+                      <span class="event-status" [class]="'status-' + (event.status || 'upcoming').toLowerCase()">
+                        {{ getEventStatusText(event.status) }}
+                      </span>
+                    </div>
+                    
+                    <div class="event-info">
+                      <div class="event-meta">
+                        <div class="meta-item">
+                          <span class="meta-label">🎮 Juego:</span>
+                          <span class="meta-value">{{ event.game }}</span>
+                        </div>
+                        <div class="meta-item">
+                          <span class="meta-label">📊 Formato:</span>
+                          <span class="meta-value">{{ event.format }}</span>
+                        </div>
+                        <div class="meta-item">
+                          <span class="meta-label">👥 Participantes:</span>
+                          <span class="meta-value">{{ event._count?.participants || 0 }}/{{ event.maxEntrants || 'Sin límite' }}</span>
+                        </div>
+                        <div class="meta-item" *ngIf="event.entryFee > 0">
+                          <span class="meta-label">💰 Cuota:</span>
+                          <span class="meta-value">{{ event.entryFee }}</span>
+                        </div>
+                        <div class="meta-item" *ngIf="event.startDate">
+                          <span class="meta-label">📅 Inicio:</span>
+                          <span class="meta-value">{{ formatDateTime(event.startDate) }}</span>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="event-actions">
+                      <button (click)="viewEvent(event.id)" class="btn btn-outline btn-small">
+                        Ver Detalles
+                      </button>
+                      <button 
+                        (click)="joinEvent(event.id)" 
+                        class="btn btn-small"
+                        [class.btn-primary]="canJoinEvent(event)"
+                        [class.btn-disabled]="!canJoinEvent(event)"
+                        [disabled]="!canJoinEvent(event)"
+                        *ngIf="!isOwner"
+                      >
+                        {{ getEventJoinButtonText(event) }}
+                      </button>
+                      <!-- Botón Ver Bracket para eventos individuales -->
+                      <button 
+                        (click)="viewEventBracket(event.id)" 
+                        class="btn btn-secondary btn-small"
+                        *ngIf="event.status === 'ACTIVE' || event.status === 'COMPLETED'"
+                      >
+                        🏆 Ver Bracket
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Mensaje cuando no hay eventos -->
+              <section class="info-section" *ngIf="events.length === 0 && tournament">
+                <h2>🎮 Eventos del Torneo</h2>
+                <div class="empty-events">
+                  <div class="empty-icon">🎮</div>
+                  <p>Este torneo aún no tiene eventos creados.</p>
+                  <button 
+                    *ngIf="isOwner" 
+                    (click)="createEvent()" 
+                    class="btn btn-primary"
+                  >
+                    📅 Crear Primer Evento
+                  </button>
+                </div>
               </section>
             </div>
             
@@ -205,6 +279,31 @@ import { AuthService } from '../../services/auth.service';
       <h2>❌ Error</h2>
       <p>{{ error }}</p>
       <button (click)="goBack()" class="btn btn-primary">Volver</button>
+    </div>
+
+    <!-- Modal de Error -->
+    <div class="modal-overlay" *ngIf="showErrorModal" (click)="closeErrorModal()">
+      <div class="modal-content" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>⚠️ Error</h3>
+          <button class="modal-close" (click)="closeErrorModal()">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>{{ errorMessage }}</p>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-primary" (click)="closeErrorModal()">Entendido</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notificación de Éxito -->
+    <div class="success-notification" *ngIf="showSuccessMessage">
+      <div class="notification-content">
+        <span class="notification-icon">✅</span>
+        <span class="notification-text">{{ successMessage }}</span>
+        <button class="notification-close" (click)="closeSuccessMessage()">&times;</button>
+      </div>
     </div>
   `,
   styles: [`
@@ -432,6 +531,19 @@ import { AuthService } from '../../services/auth.service';
       transform: translateY(-2px);
     }
     
+    .btn-disabled {
+      background: #e9ecef !important;
+      color: #6c757d !important;
+      cursor: not-allowed !important;
+      border: 1px solid #dee2e6 !important;
+    }
+
+    .btn-disabled:hover {
+      transform: none !important;
+      box-shadow: none !important;
+      background: #e9ecef !important;
+    }
+    
     .detail-content {
       margin-bottom: 40px;
     }
@@ -520,6 +632,124 @@ import { AuthService } from '../../services/auth.service';
        background: #e2e3e5;
        color: #383d41;
      }
+
+    /* Estilos para la sección de eventos */
+    .events-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+      margin-top: 20px;
+    }
+    
+    .event-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+    }
+    
+    .event-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+    }
+    
+    .event-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+    
+    .event-header h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      flex: 1;
+      margin-right: 10px;
+    }
+    
+    .event-status {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .event-status.status-upcoming {
+      background: #e3f2fd;
+      color: #1976d2;
+    }
+    
+    .event-status.status-active {
+      background: #e8f5e8;
+      color: #2e7d32;
+    }
+    
+    .event-status.status-completed {
+      background: #f3e5f5;
+      color: #7b1fa2;
+    }
+    
+    .event-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .event-meta .meta-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+    
+    .event-meta .meta-label {
+      color: #6c757d;
+      font-weight: 500;
+    }
+    
+    .event-meta .meta-value {
+      color: #333;
+      font-weight: 600;
+    }
+    
+    .event-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+    
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 6px;
+    }
+    
+    .empty-events {
+      text-align: center;
+      padding: 40px 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+    
+    .empty-events .empty-icon {
+      font-size: 48px;
+      margin-bottom: 15px;
+      opacity: 0.6;
+    }
+    
+    .empty-events p {
+      color: #6c757d;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
     
     .sidebar {
       display: flex;
@@ -539,6 +769,139 @@ import { AuthService } from '../../services/auth.service';
       margin: 0 0 20px 0;
       font-size: 18px;
       font-weight: 600;
+    }
+
+    /* Modal de Error */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 25px;
+      border-bottom: 1px solid #eee;
+    }
+
+    .modal-header h3 {
+      margin: 0;
+      color: #dc3545;
+      font-size: 20px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #999;
+      padding: 0;
+      width: 30px;
+      height: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      color: #333;
+    }
+
+    .modal-body {
+      padding: 20px 25px;
+    }
+
+    .modal-body p {
+      margin: 0;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .modal-footer {
+      padding: 15px 25px;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Notificación de Éxito */
+    .success-notification {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 1001;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    .notification-content {
+      background: #28a745;
+      color: white;
+      padding: 15px 20px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+      min-width: 300px;
+    }
+
+    .notification-icon {
+      font-size: 18px;
+    }
+
+    .notification-text {
+      flex: 1;
+      font-weight: 500;
+    }
+
+    .notification-close {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.8;
+    }
+
+    .notification-close:hover {
+      opacity: 1;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
     }
     
     .info-list {
@@ -689,12 +1052,18 @@ import { AuthService } from '../../services/auth.service';
 export class TournamentDetailComponent implements OnInit {
   tournament: any = null;
   participants: any[] = [];
+  events: any[] = [];
   error: string = '';
   isOwner = false;
   currentUser: any = null;
   successMessage: string = '';
   isJoining: boolean = false;
   hasBracketAvailable: boolean = false;
+  
+  // Nuevas propiedades para modal y notificaciones
+  showErrorModal: boolean = false;
+  errorMessage: string = '';
+  showSuccessMessage: boolean = false;
 
   constructor(
     private apiService: ApiService,
@@ -709,6 +1078,7 @@ export class TournamentDetailComponent implements OnInit {
     
     if (tournamentId) {
       this.loadTournament(tournamentId);
+      this.loadTournamentEvents(tournamentId);
     } else {
       this.error = 'ID de torneo no válido';
     }
@@ -733,6 +1103,20 @@ export class TournamentDetailComponent implements OnInit {
       error: (error) => {
         console.error('Error loading tournament:', error);
         this.error = 'Error al cargar el torneo';
+      }
+    });
+  }
+
+  loadTournamentEvents(tournamentId: string) {
+    this.apiService.getEventsByTournament(tournamentId).subscribe({
+      next: (response: any) => {
+        console.log('Tournament events response:', response);
+        // El backend devuelve { success: true, data: events }
+        this.events = response.data || response || [];
+      },
+      error: (error: any) => {
+        console.error('Error loading tournament events:', error);
+        this.events = [];
       }
     });
   }
@@ -933,11 +1317,181 @@ export class TournamentDetailComponent implements OnInit {
     this.router.navigate(['/bracket', this.tournament.id]);
   }
 
+  viewEvent(eventId: string) {
+    this.router.navigate(['/events', eventId]);
+  }
+
+  joinEvent(eventId: string) {
+    // Verificar si el usuario puede unirse antes de hacer la petición
+    const event = this.events.find(e => e.id === eventId);
+    if (!event || !this.canJoinEvent(event)) {
+      this.showError('No puedes participar en este evento en este momento');
+      return;
+    }
+
+    this.apiService.attendEvent(eventId).subscribe({
+      next: (response: any) => {
+        this.showSuccess('Te has unido al evento exitosamente');
+        this.loadTournamentEvents(this.tournament!.id);
+      },
+      error: (error: any) => {
+        console.error('Error joining event:', error);
+        const errorMsg = error.error?.message || 'Error al unirse al evento';
+        this.showError(errorMsg);
+      }
+    });
+  }
+
+  // Métodos para manejar modal y notificaciones
+  showError(message: string) {
+    this.errorMessage = message;
+    this.showErrorModal = true;
+  }
+
+  closeErrorModal() {
+    this.showErrorModal = false;
+    this.errorMessage = '';
+  }
+
+  showSuccess(message: string) {
+    this.successMessage = message;
+    this.showSuccessMessage = true;
+    
+    // Auto-cerrar después de 5 segundos
+    setTimeout(() => {
+      this.closeSuccessMessage();
+    }, 5000);
+  }
+
+  closeSuccessMessage() {
+    this.showSuccessMessage = false;
+    this.successMessage = '';
+  }
+
+  getEventStatusText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'UPCOMING': 'Próximo',
+      'ACTIVE': 'En curso',
+      'COMPLETED': 'Finalizado',
+      'CANCELLED': 'Cancelado'
+    };
+    return statusMap[status] || status;
+  }
+
+  canJoinEvent(event: any): boolean {
+    console.log('=== Checking event:', event.id, '===');
+    console.log('Event data:', event);
+    console.log('Event registrationDeadline:', event.registrationDeadline);
+    console.log('Event registrationEnd:', event.registrationEnd);
+    console.log('Event startDate:', event.startDate);
+    
+    if (!this.currentUser) {
+      console.log('No current user');
+      return false;
+    }
+    
+    // Verificar si el evento ya terminó o está cancelado
+    if (event.status === 'COMPLETED' || event.status === 'CANCELLED') {
+      console.log('Event completed or cancelled:', event.status);
+      return false;
+    }
+    
+    // Verificar si ya está participando usando la nueva propiedad isUserParticipating
+    if (event.isUserParticipating) {
+      console.log('Already joined event (isUserParticipating)');
+      return false;
+    }
+    
+    // Verificar si ya está participando (método anterior como fallback)
+    const alreadyJoined = event.participants?.some((p: any) => 
+      p.userId === this.currentUser.id || p.user?.id === this.currentUser.id
+    );
+    if (alreadyJoined) {
+      console.log('Already joined event');
+      return false;
+    }
+    
+    // Verificar si el evento está activo (en curso)
+    if (event.status === 'ACTIVE') {
+      console.log('Event is active/in progress');
+      return false;
+    }
+    
+    // Verificar límite de participantes
+    if (event.maxEntrants && 
+        (event._count?.participants || 0) >= event.maxEntrants) {
+      console.log('Event is full');
+      return false;
+    }
+    
+    // Verificar fecha límite de registro - probar múltiples propiedades
+    const deadlineField = event.registrationDeadline || event.registrationEnd || event.endDate;
+    console.log('Deadline field found:', deadlineField);
+    
+    if (deadlineField) {
+      const deadline = new Date(deadlineField);
+      const now = new Date();
+      console.log('Event registration deadline:', deadline);
+      console.log('Current time:', now);
+      console.log('Is deadline passed?', now > deadline);
+      
+      if (now > deadline) {
+        console.log('Registration deadline has passed');
+        return false;
+      }
+    } else {
+      console.log('No registration deadline found for event');
+    }
+    
+    console.log('Can join event:', event.id);
+    return true;
+  }
+
+  getEventJoinButtonText(event: any): string {
+    if (!this.currentUser) return 'Inicia sesión';
+    
+    // Verificar si ya está participando usando la nueva propiedad isUserParticipating
+    if (event.isUserParticipating) return 'Ya estas Participando';
+    
+    // Verificar si ya está participando (método anterior como fallback)
+    const alreadyJoined = event.participants?.some((p: any) => 
+      p.userId === this.currentUser.id || p.user?.id === this.currentUser.id
+    );
+    if (alreadyJoined) return 'Ya estas Participando';
+    
+    // Verificar estado del evento
+    if (event.status === 'COMPLETED') return 'Evento finalizado';
+    if (event.status === 'CANCELLED') return 'Evento cancelado';
+    if (event.status === 'ACTIVE') return 'En curso';
+    
+    // Verificar límite de participantes
+    if (event.maxEntrants && 
+        (event._count?.participants || 0) >= event.maxEntrants) {
+      return 'Evento lleno';
+    }
+    
+    // Verificar fecha límite de registro
+    if (event.registrationDeadline) {
+      const deadline = new Date(event.registrationDeadline);
+      if (new Date() > deadline) return 'Registro cerrado';
+    }
+    
+    return 'Participar';
+  }
+
   viewEvents() {
     if (!this.tournament) return;
     this.router.navigate(['/events'], { 
       queryParams: { tournamentId: this.tournament.id } 
     });
+  }
+
+  viewEventBracket(eventId: string) {
+    this.router.navigate(['/events', eventId, 'bracket']);
+  }
+
+  hasEvents(): boolean {
+    return this.events && this.events.length > 0;
   }
 
   // Método para reportar resultados (para organizadores)

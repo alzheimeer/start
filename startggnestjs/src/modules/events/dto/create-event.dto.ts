@@ -30,7 +30,7 @@ export class CreateEventDto {
 
   @IsOptional()
   @IsDateString()
-  endDate?: string;
+  registrationDeadline?: string;
 
   @IsOptional()
   @IsNumber()

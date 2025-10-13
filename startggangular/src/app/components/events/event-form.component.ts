@@ -68,15 +68,38 @@ import { ApiService } from '../../services/api.service';
               
               <div class="form-group">
                 <label for="game">Juego *</label>
-                <input
-                  type="text"
+                <select
                   id="game"
                   name="game"
                   [(ngModel)]="event.game"
                   required
                   class="form-control"
-                  placeholder="Ej: Street Fighter 6"
                 >
+                  <option value="">Selecciona un juego</option>
+                  <option value="Street Fighter 6">Street Fighter 6</option>
+                  <option value="Tekken 8">Tekken 8</option>
+                  <option value="Mortal Kombat 1">Mortal Kombat 1</option>
+                  <option value="Guilty Gear Strive">Guilty Gear Strive</option>
+                  <option value="King of Fighters XV">King of Fighters XV</option>
+                  <option value="Dragon Ball FighterZ">Dragon Ball FighterZ</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label for="type">Tipo *</label>
+                <select
+                  id="type"
+                  name="type"
+                  [(ngModel)]="event.type"
+                  required
+                  class="form-control"
+                >
+                  <option value="">Selecciona tipo</option>
+                  <option value="SINGLES">Individuales</option>
+                  <option value="DOUBLES">Dobles</option>
+                  <option value="TEAMS">Equipos</option>
+                  <option value="CREW_BATTLE">Batalla de Crews</option>
+                </select>
               </div>
             </div>
             
@@ -90,29 +113,29 @@ import { ApiService } from '../../services/api.service';
                   required
                   class="form-control"
                 >
-                  <option value="">Selecciona un formato</option>
+                  <option value="">Selecciona formato</option>
                   <option value="SINGLE_ELIMINATION">Eliminación Simple</option>
                   <option value="DOUBLE_ELIMINATION">Eliminación Doble</option>
                   <option value="ROUND_ROBIN">Round Robin</option>
-                  <option value="SWISS">Swiss</option>
+                  <option value="SWISS">Sistema Suizo</option>
                   <option value="POOLS">Pools</option>
                 </select>
               </div>
               
               <div class="form-group">
-                <label for="type">Tipo *</label>
+                <label for="maxEntrants">Máximo Participantes</label>
                 <select
-                  id="type"
-                  name="type"
-                  [(ngModel)]="event.type"
-                  required
+                  id="maxEntrants"
+                  name="maxEntrants"
+                  [(ngModel)]="event.maxEntrants"
                   class="form-control"
                 >
-                  <option value="">Selecciona un tipo</option>
-                  <option value="SINGLES">Singles</option>
-                  <option value="DOUBLES">Doubles</option>
-                  <option value="TEAMS">Teams</option>
-                  <option value="CREW_BATTLE">Crew Battle</option>
+                  <option [ngValue]="null">Sin límite</option>
+                  <option [ngValue]="8">8 participantes</option>
+                  <option [ngValue]="16">16 participantes</option>
+                  <option [ngValue]="32">32 participantes</option>
+                  <option [ngValue]="64">64 participantes</option>
+                  <option [ngValue]="128">128 participantes</option>
                 </select>
               </div>
             </div>
@@ -131,32 +154,19 @@ import { ApiService } from '../../services/api.service';
               </div>
               
               <div class="form-group">
-                <label for="endDate">Fecha de Fin</label>
+                <label for="registrationDeadline">Fecha límite de registro *</label>
                 <input
                   type="datetime-local"
-                  id="endDate"
-                  name="endDate"
-                  [(ngModel)]="event.endDate"
+                  id="registrationDeadline"
+                  name="registrationDeadline"
+                  [(ngModel)]="event.registrationDeadline"
+                  required
                   class="form-control"
                 >
               </div>
             </div>
             
             <div class="form-row">
-              <div class="form-group">
-                <label for="maxEntrants">Máximo de Participantes</label>
-                <input
-                  type="number"
-                  id="maxEntrants"
-                  name="maxEntrants"
-                  [(ngModel)]="event.maxEntrants"
-                  min="2"
-                  max="1024"
-                  class="form-control"
-                  placeholder="Ej: 64"
-                >
-              </div>
-              
               <div class="form-group">
                 <label for="entryFee">Cuota de Entrada</label>
                 <input
@@ -170,33 +180,6 @@ import { ApiService } from '../../services/api.service';
                   placeholder="0.00"
                 >
               </div>
-            </div>
-            
-            <div class="form-group">
-              <label for="bracketType">Tipo de Bracket</label>
-              <select
-                id="bracketType"
-                name="bracketType"
-                [(ngModel)]="event.bracketType"
-                class="form-control"
-              >
-                <option value="SINGLE_ELIMINATION">Eliminación Simple</option>
-                <option value="DOUBLE_ELIMINATION">Eliminación Doble</option>
-                <option value="ROUND_ROBIN">Round Robin</option>
-                <option value="SWISS">Swiss</option>
-              </select>
-            </div>
-            
-            <div class="form-group">
-              <label for="startingPhase">Fase Inicial</label>
-              <input
-                type="text"
-                id="startingPhase"
-                name="startingPhase"
-                [(ngModel)]="event.startingPhase"
-                class="form-control"
-                placeholder="Ej: Pools, Bracket, etc."
-              >
             </div>
             
             <div class="form-actions">
@@ -217,12 +200,12 @@ import { ApiService } from '../../services/api.service';
     </div>
   `,
   styles: [`
-    .form-container {
+    .event-form-container {
       min-height: 100vh;
       background: #f8f9fa;
     }
     
-    .form-header {
+    .page-header {
       background: white;
       border-bottom: 1px solid #e9ecef;
       padding: 20px 0;
@@ -232,80 +215,92 @@ import { ApiService } from '../../services/api.service';
       max-width: 800px;
       margin: 0 auto;
       padding: 0 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
     
     .header-content h1 {
       color: #333;
-      margin: 0;
+      margin: 0 0 8px 0;
       font-size: 28px;
       font-weight: 600;
     }
     
-    .form-main {
+    .header-content p {
+      color: #666;
+      margin: 0;
+      font-size: 16px;
+    }
+    
+    .main-content {
       max-width: 800px;
       margin: 0 auto;
       padding: 40px 20px;
     }
     
-    .form-card {
+    .form-container {
       background: white;
       border-radius: 12px;
-      padding: 40px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      overflow: hidden;
     }
     
-    .form-group {
-      margin-bottom: 25px;
+    .event-form {
+      padding: 40px;
     }
     
     .form-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 20px;
+      margin-bottom: 20px;
     }
     
-    label {
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-group label {
       display: block;
       margin-bottom: 8px;
+      font-weight: 500;
       color: #333;
-      font-weight: 600;
       font-size: 14px;
     }
     
     .form-control {
       width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
       padding: 12px 16px;
       border: 2px solid #e9ecef;
       border-radius: 8px;
       font-size: 14px;
-      transition: border-color 0.3s ease;
-      box-sizing: border-box;
+      transition: all 0.2s ease;
+      background: white;
     }
     
     .form-control:focus {
       outline: none;
-      border-color: #667eea;
-      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+      border-color: #007bff;
+      box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
     }
     
     .form-control:invalid {
       border-color: #dc3545;
     }
     
-    textarea.form-control {
-      resize: vertical;
-      min-height: 100px;
+    .form-help {
+      display: block;
+      margin-top: 4px;
+      font-size: 12px;
+      color: #666;
     }
     
     .form-actions {
       display: flex;
-      gap: 15px;
+      gap: 12px;
       justify-content: flex-end;
       margin-top: 40px;
-      padding-top: 30px;
+      padding-top: 20px;
       border-top: 1px solid #e9ecef;
     }
     
@@ -314,69 +309,70 @@ import { ApiService } from '../../services/api.service';
       border: none;
       border-radius: 8px;
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.3s ease;
-      min-width: 120px;
-    }
-    
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
     
     .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      background: #007bff;
       color: white;
     }
     
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+      background: #0056b3;
+      transform: translateY(-1px);
+    }
+    
+    .btn-primary:disabled {
+      background: #6c757d;
+      cursor: not-allowed;
     }
     
     .btn-secondary {
-      background: #f8f9fa;
-      color: #333;
-      border: 2px solid #e9ecef;
-    }
-    
-    .btn-secondary:hover {
-      background: #e9ecef;
-    }
-    
-    .btn-outline {
-      background: transparent;
-      color: #667eea;
-      border: 2px solid #667eea;
-    }
-    
-    .btn-outline:hover {
-      background: #667eea;
+      background: #6c757d;
       color: white;
     }
     
+    .btn-secondary:hover {
+      background: #545b62;
+      transform: translateY(-1px);
+    }
+    
     @media (max-width: 768px) {
-      .header-content {
-        flex-direction: column;
-        gap: 15px;
-        text-align: center;
-      }
-      
-      .form-card {
-        padding: 30px 20px;
-      }
-      
       .form-row {
         grid-template-columns: 1fr;
+        gap: 0;
+      }
+      
+      .header-content {
+        padding: 0 16px;
+      }
+      
+      .main-content {
+        padding: 20px 16px;
+      }
+      
+      .event-form {
+        padding: 20px;
       }
       
       .form-actions {
-        flex-direction: column;
+        flex-direction: column-reverse;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
       }
     }
   `]
 })
+
 export class EventFormComponent implements OnInit {
   event: any = {
     name: '',
@@ -385,12 +381,11 @@ export class EventFormComponent implements OnInit {
     format: '',
     type: '',
     startDate: '',
-    endDate: '',
+    registrationDeadline: '',
     tournamentId: '',
     maxEntrants: null,
     entryFee: 0,
-    bracketType: 'SINGLE_ELIMINATION',
-    startingPhase: ''
+    bracketType: 'SINGLE_ELIMINATION'
   };
   
   tournaments: any[] = [];
@@ -446,8 +441,11 @@ export class EventFormComponent implements OnInit {
         if (this.event.startDate) {
           this.event.startDate = new Date(this.event.startDate).toISOString().slice(0, 16);
         }
+        // Manejar tanto endDate (legacy) como registrationDeadline (nuevo)
         if (this.event.endDate) {
-          this.event.endDate = new Date(this.event.endDate).toISOString().slice(0, 16);
+          this.event.registrationDeadline = new Date(this.event.endDate).toISOString().slice(0, 16);
+        } else if (this.event.registrationDeadline) {
+          this.event.registrationDeadline = new Date(this.event.registrationDeadline).toISOString().slice(0, 16);
         }
         
         // Asegurar que los campos requeridos tengan valores por defecto
@@ -470,23 +468,37 @@ export class EventFormComponent implements OnInit {
     
     this.isSubmitting = true;
     
-    // Preparar los datos del evento
-    const eventData = { ...this.event };
+    // Preparar los datos del evento - solo campos permitidos para actualización
+    const eventData: any = {};
     
-    // Convertir fechas a formato ISO si existen
-    if (eventData.startDate) {
-      eventData.startDate = new Date(eventData.startDate).toISOString();
-    }
-    if (eventData.endDate) {
-      eventData.endDate = new Date(eventData.endDate).toISOString();
+    // Campos básicos permitidos en CreateEventDto
+    if (this.event.name) eventData.name = this.event.name;
+    if (this.event.slug) eventData.slug = this.event.slug;
+    if (this.event.game) eventData.game = this.event.game;
+    if (this.event.format) eventData.format = this.event.format;
+    if (this.event.type) eventData.type = this.event.type;
+    if (this.event.bracketType) eventData.bracketType = this.event.bracketType;
+    if (this.event.startingPhase) eventData.startingPhase = this.event.startingPhase;
+    if (this.event.maxEntrants) eventData.maxEntrants = this.event.maxEntrants;
+    if (this.event.entryFee !== undefined) eventData.entryFee = this.event.entryFee;
+    
+    // Solo incluir tournamentId si no estamos en modo edición
+    if (!this.isEditMode && this.event.tournamentId) {
+      eventData.tournamentId = this.event.tournamentId;
     }
     
-    // Limpiar campos vacíos opcionales
-    if (!eventData.endDate) delete eventData.endDate;
-    if (!eventData.maxEntrants) delete eventData.maxEntrants;
-    if (!eventData.entryFee) eventData.entryFee = 0;
-    if (!eventData.startingPhase) delete eventData.startingPhase;
-    if (!eventData.bracketType) delete eventData.bracketType;
+    // Campos de fecha con validación
+    if (this.event.startDate) {
+      eventData.startDate = new Date(this.event.startDate).toISOString();
+    }
+    if (this.event.registrationDeadline) {
+      eventData.registrationDeadline = new Date(this.event.registrationDeadline).toISOString();
+    }
+    
+    // Campos adicionales permitidos en UpdateEventDto
+    if (this.isEditMode && this.event.status) {
+      eventData.status = this.event.status;
+    }
     
     console.log('Sending event data:', eventData);
     

@@ -39,7 +39,7 @@ import { AuthService } from '../../services/auth.service';
                 <strong>🕐 Hasta:</strong> {{ formatDate(event.endDate) }}
               </span>
               <span class="meta-item">
-                <strong>👥 Asistentes:</strong> {{ event.currentAttendees || 0 }}{{ event.maxAttendees ? '/' + event.maxAttendees : '' }}
+                <strong>👥 Participantes:</strong> {{ event.currentAttendees || 0 }}{{ event.maxAttendees ? '/' + event.maxAttendees : '' }}
               </span>
               <span class="meta-item" *ngIf="event.ticketPrice !== undefined">
                 <strong>💰 Precio:</strong> {{ event.ticketPrice > 0 ? '$' + event.ticketPrice : 'Gratis' }}
@@ -53,14 +53,45 @@ import { AuthService } from '../../services/auth.service';
             </div>
           </div>
           
-          <div class="hero-actions" *ngIf="!isOwner">
-            <button 
-              (click)="attendEvent()" 
-              class="btn btn-primary btn-large"
-              [disabled]="!canAttend()"
-            >
-              {{ getAttendButtonText() }}
-            </button>
+          <div class="hero-actions">
+            <!-- Botones para el creador del evento -->
+            <div *ngIf="isOwner" class="owner-actions">
+              <button 
+                (click)="startEvent()" 
+                class="btn btn-success btn-large"
+                [disabled]="!canStartEvent()"
+                *ngIf="event.status === 'UPCOMING'"
+              >
+                🚀 INICIAR EVENTO
+              </button>
+              
+              <button 
+                (click)="viewBracket()" 
+                class="btn btn-secondary btn-large"
+                *ngIf="event.status === 'ACTIVE' || event.status === 'COMPLETED'"
+              >
+                🏆 Ver Brackets
+              </button>
+            </div>
+            
+            <!-- Botones para participantes -->
+            <div *ngIf="!isOwner" class="participant-actions">
+              <button 
+                (click)="attendEvent()" 
+                class="btn btn-primary btn-large"
+                [disabled]="!canAttend()"
+              >
+                {{ getAttendButtonText() }}
+              </button>
+              
+              <button 
+                (click)="viewBracket()" 
+                class="btn btn-secondary btn-large"
+                *ngIf="event.status === 'ACTIVE' || event.status === 'COMPLETED'"
+              >
+                🏆 Ver Brackets
+              </button>
+            </div>
           </div>
         </div>
         
@@ -87,7 +118,7 @@ import { AuthService } from '../../services/auth.service';
               </section>
               
               <section class="info-section" *ngIf="attendees.length > 0">
-                <h2>👥 Asistentes ({{ attendees.length }})</h2>
+                <h2>👥 Participantes ({{ attendees.length }})</h2>
                 <div class="attendees-grid">
                   <div class="attendee-card" *ngFor="let attendee of attendees">
                     <div class="attendee-info">
@@ -127,7 +158,7 @@ import { AuthService } from '../../services/auth.service';
                   </div>
                   <div class="info-item" *ngIf="event.maxAttendees">
                     <span class="label">Capacidad máxima:</span>
-                    <span class="value">{{ event.maxAttendees }} personas</span>
+                    <span class="value">{{ event.maxAttendees }} participantes</span>
                   </div>
                   <div class="info-item" *ngIf="event.ticketPrice !== undefined">
                     <span class="label">Precio del ticket:</span>
@@ -248,6 +279,12 @@ import { AuthService } from '../../services/auth.service';
     
     .hero-actions {
       flex-shrink: 0;
+    }
+    
+    .owner-actions, .participant-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
     }
     
     .btn-large {
@@ -597,10 +634,10 @@ export class EventDetailComponent implements OnInit {
   }
 
   getAttendButtonText(): string {
-    if (!this.currentUser) return 'Inicia sesión para asistir';
+    if (!this.currentUser) return 'Inicia sesión para participar';
     
     const alreadyAttending = this.attendees.some(a => a.id === this.currentUser.id);
-    if (alreadyAttending) return 'Ya confirmaste asistencia';
+    if (alreadyAttending) return 'Ya estas participando';
     
     if (this.event?.maxAttendees && 
         this.attendees.length >= this.event.maxAttendees) {
@@ -612,7 +649,7 @@ export class EventDetailComponent implements OnInit {
       if (new Date() > startDate) return 'Evento iniciado';
     }
     
-    return 'Confirmar asistencia';
+    return 'Participar';
   }
 
   getEventTypeText(type: string): string {
@@ -683,5 +720,48 @@ export class EventDetailComponent implements OnInit {
 
   goBack() {
     this.router.navigate(['/events']);
+  }
+
+  // Nuevos métodos para los botones agregados
+  canStartEvent(): boolean {
+    if (!this.event || !this.currentUser) return false;
+    
+    // Solo el creador puede iniciar el evento
+    if (!this.isOwner) return false;
+    
+    // El evento debe estar en estado UPCOMING
+    if (this.event.status !== 'UPCOMING') return false;
+    
+    // Debe tener al menos 2 participantes
+    if (this.attendees.length < 2) return false;
+    
+    return true;
+  }
+
+  startEvent() {
+    if (!this.event?.id || !this.canStartEvent()) return;
+    
+    if (!confirm('¿Estás seguro de que quieres iniciar este evento? Esta acción generará los brackets y no se puede deshacer.')) {
+      return;
+    }
+    
+    this.apiService.startEvent(this.event.id).subscribe({
+      next: (response) => {
+        console.log('Event started successfully:', response);
+        // Recargar el evento para ver el nuevo estado
+        this.loadEvent(this.event.id);
+      },
+      error: (error: any) => {
+        console.error('Error starting event:', error);
+        alert('Error al iniciar el evento: ' + (error.error?.message || error.message || 'Error desconocido'));
+      }
+    });
+  }
+
+  viewBracket() {
+    if (!this.event?.id) return;
+    
+    // Navegar al visor de brackets del evento
+    this.router.navigate(['/events', this.event.id, 'bracket']);
   }
 }
