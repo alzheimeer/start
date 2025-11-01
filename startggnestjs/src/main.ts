@@ -14,8 +14,11 @@ async function bootstrap() {
     origin: process.env.NODE_ENV === 'production'
       ? [process.env.FRONTEND_URL || 'https://your-domain.com']
       : [
-          process.env.FRONTEND_URL || 'http://localhost:4200',
-          'http://localhost:4300'
+          'http://localhost:4200',
+          'http://localhost:4201',
+          'http://localhost:4202',
+          'http://localhost:4300',
+          process.env.FRONTEND_URL || 'http://localhost:4200'
         ],
     methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization'],

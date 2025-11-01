@@ -5,23 +5,24 @@ import { AuthService } from '../../services/auth.service';
 import { TournamentService, Tournament } from '../../services/tournament.service';
 import { Subscription } from 'rxjs';
 import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
+import { ThemeToggleComponent } from '../shared/theme-toggle.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, DashboardAuthModalComponent],
+  imports: [CommonModule, RouterOutlet, DashboardAuthModalComponent, ThemeToggleComponent],
   template: `
-    <div class="min-h-screen bg-gray-100 flex">
+    <div class="min-h-screen flex" style="background-color: var(--primary-bg);">
       <!-- Sidebar -->
-      <aside class="w-64 bg-white shadow-lg">
+      <aside class="w-64 shadow-lg" style="background-color: var(--secondary-bg);">
         <div class="p-6">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
               <span class="text-white font-bold text-lg">S</span>
             </div>
             <div>
-              <h1 class="text-xl font-bold text-gray-900">Crank Tournament</h1>
-              <p class="text-sm text-gray-500">Esports Platform</p>
+              <h1 class="text-xl font-bold" style="color: var(--primary-text);">Crank Tournament</h1>
+              <p class="text-sm" style="color: var(--secondary-text);">Esports Platform</p>
             </div>
           </div>
         </div>
@@ -29,13 +30,13 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
         <!-- Navigation -->
         <nav class="mt-6 flex-1">
           <div class="px-6 py-2">
-            <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Principal</h3>
+            <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--secondary-text);">Principal</h3>
           </div>
           <ul class="mt-2 space-y-1">
             <li>
               <button (click)="navigateTo('dashboard')" 
-                      [class]="currentView === 'dashboard' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                      class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
+                      [class.active]="currentView === 'dashboard'"
+                      class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
                 <i class="fas fa-chart-line w-5"></i>
                 <span class="font-medium">Dashboard</span>
               </button>
@@ -43,24 +44,24 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
             <div *ngIf="currentUser">
               <li>
                 <button (click)="navigateTo('tournaments')" 
-                        [class]="currentView === 'tournaments' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                        class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
+                        [class.active]="currentView === 'tournaments'"
+                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
                   <i class="fas fa-trophy w-5"></i>
                   <span class="font-medium">Torneos</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('events')" 
-                        [class]="currentView === 'events' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                        class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
+                        [class.active]="currentView === 'events'"
+                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
                   <i class="fas fa-calendar-alt w-5"></i>
                   <span class="font-medium">Eventos</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('brackets')" 
-                        [class]="currentView === 'brackets' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                        class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
+                        [class.active]="currentView === 'brackets'"
+                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
                   <i class="fas fa-sitemap w-5"></i>
                   <span class="font-medium">Brackets</span>
                 </button>
@@ -130,19 +131,22 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
       <!-- Main Content -->
       <div class="flex-1 flex flex-col overflow-hidden">
         <!-- Header -->
-        <header class="bg-white shadow-sm border-b border-gray-200">
+        <header style="background-color: var(--secondary-bg); border-color: var(--border-color);" class="shadow-sm border-b">
           <div class="flex items-center justify-between px-6 py-4">
             <div class="flex items-center">
-              <h1 class="text-2xl font-semibold text-gray-900">{{ getPageTitle() }}</h1>
+              <h1 class="header-title text-2xl font-semibold">{{ getPageTitle() }}</h1>
             </div>
             
             <div class="flex items-center space-x-4">
+              <!-- Theme Toggle - always visible -->
+              <app-theme-toggle></app-theme-toggle>
+              
               <!-- Notifications and actions - only for authenticated users -->
               <div *ngIf="currentUser()" class="flex items-center space-x-3">
-                <button class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity">
                   <i class="fas fa-bell text-lg"></i>
                 </button>
-                <button class="p-2 text-gray-400 hover:text-gray-600 transition-colors">
+                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity">
                   <i class="fas fa-envelope text-lg"></i>
                 </button>
                 
@@ -192,31 +196,32 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
         </header>
 
         <!-- Content Area -->
-        <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-50 p-6">
+        <main class="main-content flex-1 overflow-x-hidden overflow-y-auto p-6">
           <!-- Public Overview for unauthenticated users -->
           <div *ngIf="!currentUser() && currentView === 'dashboard'" class="space-y-6">
             <!-- Active Tournaments -->
-            <div class="bg-white rounded-lg shadow p-6" *ngIf="activeTournaments().length > 0">
-              <h2 class="text-xl font-semibold text-gray-900 mb-4">Torneos Activos</h2>
-              <p class="text-gray-600 mb-4">Descubre los torneos más emocionantes que están sucediendo ahora.</p>
+            <div style="background-color: var(--secondary-bg); border-color: var(--border-color);" class="rounded-lg shadow p-6 border" *ngIf="activeTournaments().length > 0">
+              <h2 style="color: var(--primary-text);" class="text-xl font-semibold mb-4">Torneos Activos</h2>
+              <p style="color: var(--secondary-text);" class="mb-4">Descubre los torneos más emocionantes que están sucediendo ahora.</p>
               
               <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div *ngFor="let tournament of activeTournaments()" 
-                     class="border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow">
+                     style="background-color: var(--tertiary-bg); border-color: var(--border-color);" 
+                     class="border rounded-lg p-4 hover:shadow-md transition-shadow">
                   <div class="flex items-center justify-between mb-2">
-                    <h3 class="font-semibold text-gray-900 truncate">{{ tournament.name }}</h3>
+                    <h3 style="color: var(--primary-text);" class="font-semibold truncate">{{ tournament.name }}</h3>
                     <span [class]="'px-2 py-1 text-xs rounded-full ' + (tournament.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800')">
                       {{ getStatusText(tournament.status) }}
                     </span>
                   </div>
-                  <p class="text-sm text-gray-600 mb-2">{{ tournament.game }}</p>
-                  <p class="text-sm text-gray-600 mb-3" *ngIf="tournament.description">{{ tournament.description }}</p>
-                  <div class="flex items-center justify-between text-sm text-gray-500 mb-3">
+                  <p style="color: var(--secondary-text);" class="text-sm mb-2">{{ tournament.game }}</p>
+                  <p style="color: var(--secondary-text);" class="text-sm mb-3" *ngIf="tournament.description">{{ tournament.description }}</p>
+                  <div style="color: var(--secondary-text);" class="flex items-center justify-between text-sm mb-3">
                     <span><i class="fas fa-users mr-1"></i> {{ tournament.participants }}/{{ tournament.maxParticipants }} participantes</span>
                     <span *ngIf="tournament.endDate"><i class="fas fa-clock mr-1"></i> {{ getTimeRemaining(tournament.endDate) }}</span>
                   </div>
                   <div class="flex items-center justify-between text-sm">
-                    <span class="text-purple-600 font-medium" *ngIf="tournament.prize">{{ tournament.prize }}</span>
+                    <span style="color: var(--accent-color);" class="font-medium" *ngIf="tournament.prize">{{ tournament.prize }}</span>
                     <button 
                       (click)="joinTournament(tournament)"
                       class="bg-purple-600 text-white px-3 py-1 rounded text-xs hover:bg-purple-700 transition-colors">
@@ -321,6 +326,30 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
     :host {
       display: block;
       height: 100vh;
+    }
+    
+    .nav-button {
+      color: var(--primary-text);
+      transition: all 0.2s ease;
+    }
+    
+    .nav-button:hover {
+      background-color: var(--tertiary-bg);
+      color: var(--primary-text);
+    }
+    
+    .nav-button.active {
+      background-color: var(--accent-color);
+      color: white;
+      border-right: 2px solid var(--accent-color);
+    }
+    
+    .main-content {
+      background-color: var(--secondary-bg);
+    }
+    
+    .header-title {
+      color: var(--primary-text);
     }
   `]
 })
