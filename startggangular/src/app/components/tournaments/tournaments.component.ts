@@ -1,324 +1,1413 @@
 import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
+import { ThemeService } from '../../services/theme.service';
 
 @Component({
   selector: 'app-tournaments',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
-    <div class="tournaments-container">
-      <header class="tournaments-header">
-        <div class="header-content">
-          <div class="header-text">
-            <h1>🏆 Torneos</h1>
-            <p>Descubre y participa en torneos emocionantes</p>
+    <div class="tournaments-container" [class]="themeService.theme$ | async">
+      <!-- Hero Header Section -->
+      <div class="hero-section">
+        <div class="hero-background"></div>
+        <div class="hero-content">
+          <div class="hero-text">
+            <div class="hero-badge">
+              <i class="fas fa-trophy"></i>
+              <span>Torneos Activos</span>
+            </div>
+            <h1 class="hero-title">
+              Descubre Torneos
+              <span class="gradient-text">Épicos</span>
+            </h1>
+            <p class="hero-subtitle">
+              Únete a la competencia más emocionante. Encuentra torneos de tus juegos favoritos y demuestra tu habilidad.
+            </p>
+            <div class="hero-stats">
+              <div class="stat-item">
+                <span class="stat-number">{{tournaments.length}}</span>
+                <span class="stat-label">Torneos Disponibles</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">1.2K+</span>
+                <span class="stat-label">Jugadores Activos</span>
+              </div>
+              <div class="stat-divider"></div>
+              <div class="stat-item">
+                <span class="stat-number">$50K+</span>
+                <span class="stat-label">En Premios</span>
+              </div>
+            </div>
           </div>
-          <button (click)="createTournament()" class="btn btn-primary">
-            ➕ Crear Torneo
+          <div class="hero-actions">
+            <button class="btn-primary-hero" (click)="createTournament()">
+              <i class="fas fa-plus"></i>
+              <span>Crear Torneo</span>
+              <div class="btn-glow"></div>
+            </button>
+            <button class="btn-secondary-hero">
+              <i class="fas fa-play"></i>
+              <span>Ver Demo</span>
+            </button>
+          </div>
+        </div>
+        <div class="hero-decoration">
+          <div class="floating-card card-1">
+            <i class="fas fa-gamepad"></i>
+          </div>
+          <div class="floating-card card-2">
+            <i class="fas fa-medal"></i>
+          </div>
+          <div class="floating-card card-3">
+            <i class="fas fa-crown"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filters and Search Section -->
+      <div class="filters-section">
+        <div class="filters-container">
+          <div class="search-box">
+            <i class="fas fa-search"></i>
+            <input 
+              type="text" 
+              placeholder="Buscar torneos por nombre o juego..."
+              [(ngModel)]="searchTerm"
+              (input)="onSearch()"
+              class="search-input"
+            >
+            <button class="search-clear" *ngIf="searchTerm" (click)="clearSearch()">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          
+          <div class="filter-chips">
+            <button 
+              class="filter-chip" 
+              [class.active]="selectedStatus === 'all'"
+              (click)="filterByStatus('all')"
+            >
+              <span>Todos</span>
+              <span class="chip-count">{{tournaments.length}}</span>
+            </button>
+            <button 
+              class="filter-chip" 
+              [class.active]="selectedStatus === 'UPCOMING'"
+              (click)="filterByStatus('UPCOMING')"
+            >
+              <span>Próximos</span>
+              <span class="chip-count">{{getStatusCount('UPCOMING')}}</span>
+            </button>
+            <button 
+              class="filter-chip" 
+              [class.active]="selectedStatus === 'ACTIVE'"
+              (click)="filterByStatus('ACTIVE')"
+            >
+              <span>En Vivo</span>
+              <span class="chip-count">{{getStatusCount('ACTIVE')}}</span>
+            </button>
+            <button 
+              class="filter-chip" 
+              [class.active]="selectedStatus === 'COMPLETED'"
+              (click)="filterByStatus('COMPLETED')"
+            >
+              <span>Finalizados</span>
+              <span class="chip-count">{{getStatusCount('COMPLETED')}}</span>
+            </button>
+          </div>
+
+          <div class="view-options">
+            <button 
+              class="view-btn" 
+              [class.active]="viewMode === 'grid'"
+              (click)="setViewMode('grid')"
+              title="Vista en cuadrícula"
+            >
+              <i class="fas fa-th"></i>
+            </button>
+            <button 
+              class="view-btn" 
+              [class.active]="viewMode === 'list'"
+              (click)="setViewMode('list')"
+              title="Vista en lista"
+            >
+              <i class="fas fa-list"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tournaments Grid Section -->
+      <div class="tournaments-main">
+        <!-- Loading State -->
+        <div *ngIf="isLoading" class="loading-container">
+          <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p>Cargando torneos épicos...</p>
+            <div class="loading-subtitle">Preparando la mejor experiencia competitiva</div>
+          </div>
+        </div>
+
+        <!-- Tournaments Grid -->
+        <div *ngIf="!isLoading && filteredTournaments.length > 0" 
+             class="tournaments-grid" 
+             [class.list-view]="viewMode === 'list'">
+          
+          <div *ngFor="let tournament of filteredTournaments; trackBy: trackByTournament" 
+               class="tournament-card-modern"
+               [class.joining]="joiningTournaments.has(tournament.id)">
+            
+            <!-- Card Header with Game Background -->
+            <div class="card-header">
+              <div class="game-background" [style.background-image]="'url(' + getGameImage(tournament.game) + ')'"></div>
+              <div class="card-overlay"></div>
+              
+              <div class="card-top">
+                <div class="status-badge-modern" [class]="'status-' + tournament.status.toLowerCase()">
+                  <div class="status-dot"></div>
+                  <span>{{getStatusText(tournament.status)}}</span>
+                </div>
+                <div class="card-menu">
+                  <button class="menu-btn">
+                    <i class="fas fa-ellipsis-h"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="card-title-section">
+                <div class="game-icon-container">
+                  <i class="game-icon" [class]="getGameIcon(tournament.game)"></i>
+                </div>
+                <div class="title-content">
+                  <h3 class="tournament-title-modern">{{tournament.name}}</h3>
+                  <p class="tournament-game">{{tournament.game}}</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Body -->
+            <div class="card-body">
+              <div class="tournament-description-modern">
+                {{tournament.description}}
+              </div>
+
+              <div class="tournament-metrics">
+                <div class="metric-item">
+                  <i class="fas fa-users"></i>
+                  <span class="metric-value">{{tournament.currentParticipants || 0}}/{{tournament.maxParticipants}}</span>
+                  <span class="metric-label">Participantes</span>
+                </div>
+                <div class="metric-item">
+                  <i class="fas fa-calendar-alt"></i>
+                  <span class="metric-value">{{formatDateShort(tournament.startDate)}}</span>
+                  <span class="metric-label">Inicio</span>
+                </div>
+                <div class="metric-item">
+                  <i class="fas fa-trophy"></i>
+                  <span class="metric-value">{{tournament.prizePool || '$500'}}</span>
+                  <span class="metric-label">Premio</span>
+                </div>
+              </div>
+
+              <!-- Progress Bar -->
+              <div class="participation-progress">
+                <div class="progress-bar">
+                  <div class="progress-fill" [style.width.%]="getParticipationPercentage(tournament)"></div>
+                </div>
+                <span class="progress-text">
+                  {{getParticipationPercentage(tournament)}}% completo
+                </span>
+              </div>
+            </div>
+
+            <!-- Card Footer -->
+            <div class="card-footer">
+              <div class="tournament-tags">
+                <span class="tag">{{tournament.format || 'Eliminación'}}</span>
+                <span class="tag" *ngIf="tournament.entryFee">{{tournament.entryFee}}</span>
+                <span class="tag featured" *ngIf="tournament.featured">Destacado</span>
+              </div>
+
+              <div class="card-actions">
+                <button class="btn-outline-modern" (click)="viewTournamentDetails.emit(tournament.id)">
+                  <i class="fas fa-eye"></i>
+                  <span>Ver Detalles</span>
+                </button>
+                
+                <button 
+                  class="btn-primary-modern"
+                  [disabled]="!canJoinTournament(tournament) || joiningTournaments.has(tournament.id)"
+                  (click)="joinTournament(tournament.id)"
+                >
+                  <div class="btn-content">
+                    <i class="fas fa-spinner fa-spin" *ngIf="joiningTournaments.has(tournament.id)"></i>
+                    <i class="fas fa-plus" *ngIf="!joiningTournaments.has(tournament.id)"></i>
+                    <span>{{getJoinButtonText(tournament)}}</span>
+                  </div>
+                  <div class="btn-ripple"></div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!isLoading && filteredTournaments.length === 0" class="empty-state-modern">
+          <div class="empty-illustration">
+            <i class="fas fa-trophy"></i>
+            <div class="empty-particles">
+              <div class="particle"></div>
+              <div class="particle"></div>
+              <div class="particle"></div>
+            </div>
+          </div>
+          <h2>{{searchTerm ? 'No se encontraron torneos' : 'No hay torneos disponibles'}}</h2>
+          <p>{{searchTerm ? 'Intenta con otros términos de búsqueda' : 'Sé el primero en crear un torneo épico'}}</p>
+          <button class="btn-primary-modern" (click)="createTournament()">
+            <i class="fas fa-plus"></i>
+            <span>Crear Primer Torneo</span>
           </button>
         </div>
-      </header>
-      
-      <main class="tournaments-main">
-        <div class="tournaments-grid" *ngIf="tournaments.length > 0; else noTournaments">
-          <div class="tournament-card" *ngFor="let tournament of tournaments">
-            <div class="tournament-header">
-              <h3>{{ tournament.name }}</h3>
-              <span class="tournament-status" [class]="'status-' + tournament.status.toLowerCase()">
-                {{ tournament.status }}
-              </span>
-            </div>
-            
-            <div class="tournament-info">
-              <p class="tournament-description">{{ tournament.description }}</p>
-              <div class="tournament-meta">
-                <div class="meta-item">
-                  <span class="meta-label">Juego:</span>
-                  <span class="meta-value">{{ tournament.game }}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Participantes:</span>
-                  <span class="meta-value">{{ tournament.maxParticipants }}</span>
-                </div>
-                <div class="meta-item">
-                  <span class="meta-label">Fecha:</span>
-                  <span class="meta-value">{{ formatDate(tournament.startDate) }}</span>
-                </div>
-              </div>
-            </div>
-            
-            <div class="tournament-actions">
-              <div class="card-actions">
-                <button (click)="viewTournament(tournament.id)" class="btn btn-outline">
-                  Ver Detalles
-                </button>
-                <button 
-                  (click)="joinTournament(tournament.id)" 
-                  class="btn"
-                  [class.btn-primary]="canJoinTournament(tournament)"
-                  [class.btn-success]="isUserParticipating(tournament)"
-                  [class.btn-disabled]="!canJoinTournament(tournament) && !isUserParticipating(tournament)"
-                  [disabled]="!canJoinTournament(tournament) || joiningTournaments.has(tournament.id)"
-                >
-                  {{ getJoinButtonText(tournament) }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-        
-        <ng-template #noTournaments>
-          <div class="empty-state">
-            <div class="empty-icon">🏆</div>
-            <h2>No hay torneos disponibles</h2>
-            <p>Sé el primero en crear un torneo emocionante</p>
-            <button (click)="createTournament()" class="btn btn-primary">Crear Primer Torneo</button>
-          </div>
-        </ng-template>
-      </main>
+      </div>
     </div>
   `,
   styles: [`
-    .tournaments-container {
-      min-height: 100vh;
-      background: #f8f9fa;
+    /* ===== HERO SECTION ===== */
+    .hero-section {
+      position: relative;
+      min-height: 500px;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      background: linear-gradient(135deg, 
+        #6366f1 0%, 
+        #8b5cf6 25%, 
+        #ec4899 50%, 
+        #f59e0b 75%, 
+        #ef4444 100%
+      );
+      margin-bottom: 3rem;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     }
-    
-    .tournaments-header {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-      color: white;
-      padding: 40px 0;
+
+    .hero-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(120, 119, 198, 0.6) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 107, 107, 0.6) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.4) 0%, transparent 70%);
+      animation: heroFloat 6s ease-in-out infinite;
     }
-    
-    .header-content {
+
+    @keyframes heroFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
       max-width: 1200px;
       margin: 0 auto;
-      padding: 0 20px;
-      display: flex;
-      justify-content: space-between;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 3rem;
       align-items: center;
     }
-    
-    .header-text h1 {
-      font-size: 36px;
-      margin: 0 0 10px 0;
-      font-weight: 700;
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(15px);
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      color: white;
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
     }
-    
-    .header-text p {
-      font-size: 16px;
-      margin: 0;
-      opacity: 0.9;
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: white;
+      margin: 0 0 1rem 0;
+      line-height: 1.1;
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.5);
     }
-    
+
+    .gradient-text {
+      background: linear-gradient(45deg, #FFD700, #FFA500, #FF6B35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(2px 2px 4px rgba(0, 0, 0, 0.3));
+    }
+
+    .hero-subtitle {
+      font-size: 1.25rem;
+      color: rgba(255, 255, 255, 0.95);
+      margin-bottom: 2rem;
+      line-height: 1.6;
+      max-width: 500px;
+      text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+    }
+
+    .hero-stats {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-item {
+      text-align: center;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .stat-item:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.25);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-number {
+      display: block;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: #FFD700;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .stat-label {
+      display: block;
+      font-size: 0.875rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .stat-divider {
+      width: 1px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .btn-primary-hero {
+      position: relative;
+      background: linear-gradient(45deg, #FF6B6B, #4ECDC4);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      overflow: hidden;
+      min-width: 200px;
+      justify-content: center;
+    }
+
+    .btn-primary-hero:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(255, 107, 107, 0.4);
+    }
+
+    .btn-glow {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
+    }
+
+    .btn-primary-hero:hover .btn-glow {
+      left: 100%;
+    }
+
+    .btn-secondary-hero {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 1rem 2rem;
+      border-radius: 12px;
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.3s ease;
+      min-width: 200px;
+      justify-content: center;
+    }
+
+    .btn-secondary-hero:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .hero-decoration {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 300px;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .floating-card {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .card-1 {
+      top: 20%;
+      right: 10%;
+      animation: float1 4s ease-in-out infinite;
+    }
+
+    .card-2 {
+      top: 50%;
+      right: 25%;
+      animation: float2 5s ease-in-out infinite;
+    }
+
+    .card-3 {
+      top: 75%;
+      right: 5%;
+      animation: float3 6s ease-in-out infinite;
+    }
+
+    @keyframes float1 {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    @keyframes float2 {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-15px) rotate(-3deg); }
+    }
+
+    @keyframes float3 {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-25px) rotate(7deg); }
+    }
+
+    /* ===== FILTERS SECTION ===== */
+    .filters-section {
+      background: var(--background-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 2rem 0;
+      margin-bottom: 2rem;
+    }
+
+    .filters-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.75rem 1rem;
+      transition: all 0.3s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(var(--primary-rgb), 0.1);
+    }
+
+    .search-box i {
+      color: var(--text-secondary);
+      margin-right: 0.75rem;
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: none;
+      color: var(--text-color);
+      font-size: 1rem;
+      outline: none;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-secondary);
+    }
+
+    .search-clear {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0.25rem;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .search-clear:hover {
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .filter-chip {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.5rem 1rem;
+      border-radius: 25px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .filter-chip:hover {
+      border-color: var(--primary-color);
+      transform: translateY(-1px);
+    }
+
+    .filter-chip.active {
+      background: var(--primary-color);
+      border-color: var(--primary-color);
+      color: white;
+    }
+
+    .chip-count {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.125rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .filter-chip.active .chip-count {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .view-options {
+      display: flex;
+      gap: 0.25rem;
+      background: var(--surface-color);
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.25rem;
+    }
+
+    .view-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      padding: 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+    }
+
+    .view-btn:hover {
+      background: var(--hover-color);
+      color: var(--text-color);
+    }
+
+    .view-btn.active {
+      background: var(--primary-color);
+      color: white;
+    }
+
+    /* ===== TOURNAMENTS GRID ===== */
     .tournaments-main {
       max-width: 1200px;
       margin: 0 auto;
-      padding: 40px 20px;
+      padding: 0 2rem;
     }
-    
+
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 400px;
+      background: linear-gradient(135deg, rgba(var(--primary-color-rgb), 0.05), rgba(var(--accent-color-rgb), 0.05));
+      border-radius: 20px;
+      margin: 2rem 0;
+    }
+
+    .loading-spinner {
+      text-align: center;
+      position: relative;
+    }
+
+    .spinner {
+      width: 80px;
+      height: 80px;
+      position: relative;
+      margin: 0 auto 2rem;
+    }
+
+    .spinner::before,
+    .spinner::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+    }
+
+    .spinner::before {
+      width: 80px;
+      height: 80px;
+      border: 4px solid transparent;
+      border-top: 4px solid var(--primary-color);
+      border-right: 4px solid var(--primary-color);
+      animation: spin 1.5s linear infinite;
+    }
+
+    .spinner::after {
+      width: 60px;
+      height: 60px;
+      top: 10px;
+      left: 10px;
+      border: 4px solid transparent;
+      border-bottom: 4px solid var(--accent-color);
+      border-left: 4px solid var(--accent-color);
+      animation: spin 1s linear infinite reverse;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .loading-spinner p {
+      color: var(--text-color);
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      animation: pulse-text 2s ease-in-out infinite;
+    }
+
+    .loading-spinner .loading-subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      opacity: 0.8;
+    }
+
+    @keyframes pulse-text {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
     .tournaments-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
-      gap: 30px;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
     }
-    
-    .tournament-card {
-      background: white;
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
-      transition: transform 0.3s ease, box-shadow 0.3s ease;
+
+    .tournaments-grid.list-view {
+      grid-template-columns: 1fr;
     }
-    
-    .tournament-card:hover {
-      transform: translateY(-5px);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+
+    .tournament-card-modern {
+      background: var(--surface-color);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
     }
-    
-    .tournament-header {
+
+    .tournament-card-modern:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+      border-color: var(--primary-color);
+    }
+
+    .tournament-card-modern.joining {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* ===== CARD HEADER ===== */
+    .card-header {
+      position: relative;
+      height: 200px;
+      overflow: hidden;
+    }
+
+    .game-background {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-size: cover;
+      background-position: center;
+      background-color: var(--primary-color);
+    }
+
+    .card-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.3) 100%);
+    }
+
+    .card-top {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      right: 1rem;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      margin-bottom: 15px;
+      z-index: 2;
     }
-    
-    .tournament-header h3 {
-      color: #333;
-      margin: 0;
-      font-size: 20px;
-      font-weight: 600;
-      flex: 1;
-    }
-    
-    .tournament-status {
-      padding: 4px 12px;
-      border-radius: 20px;
-      font-size: 12px;
-      font-weight: 600;
+
+    .status-badge-modern {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      padding: 0.75rem 1.25rem;
+      border-radius: 30px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
       text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
-    
-    .status-upcoming {
-      background: #e3f2fd;
-      color: #1976d2;
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      box-shadow: 0 0 10px currentColor;
     }
-    
-    .status-active {
-      background: #e8f5e8;
-      color: #2e7d32;
+
+    .status-upcoming .status-dot {
+      background: #FFA500;
+      color: #FFA500;
     }
-    
-    .status-completed {
-      background: #f3e5f5;
-      color: #7b1fa2;
+
+    .status-active .status-dot {
+      background: #4CAF50;
+      color: #4CAF50;
     }
-    
-    .tournament-info {
-      margin-bottom: 20px;
+
+    .status-completed .status-dot {
+      background: #9E9E9E;
+      color: #9E9E9E;
     }
-    
-    .tournament-description {
-      color: #666;
-      margin: 0 0 15px 0;
-      font-size: 14px;
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    .card-menu {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      color: white;
+      padding: 0.5rem;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .menu-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .card-title-section {
+      position: absolute;
+      bottom: 1rem;
+      left: 1rem;
+      right: 1rem;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .game-icon-container {
+      flex-shrink: 0;
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .game-icon {
+      font-size: 1.8rem;
+      color: white;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .title-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tournament-title-modern {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tournament-game {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1rem;
+      margin: 0;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== CARD BODY ===== */
+    .card-body {
+      padding: 1.5rem;
+    }
+
+    .tournament-description-modern {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
       line-height: 1.5;
+      margin-bottom: 1.5rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
-    
-    .tournament-meta {
+
+    .tournament-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-item {
+      text-align: center;
+      padding: 1.25rem 1rem;
+      background: linear-gradient(135deg, var(--background-color), rgba(var(--primary-color-rgb), 0.05));
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric-item::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .metric-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      border-color: var(--primary-color);
+    }
+
+    .metric-item:hover::before {
+      opacity: 1;
+    }
+
+    .metric-item i {
+      color: var(--primary-color);
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+    }
+
+    .metric-value {
+      display: block;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--text-color);
+      margin-bottom: 0.5rem;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    .metric-label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 600;
+    }
+
+    .participation-progress {
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+      border-radius: 6px;
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .progress-text {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* ===== CARD FOOTER ===== */
+    .card-footer {
+      padding: 0 1.5rem 1.5rem;
+    }
+
+    .tournament-tags {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
     }
-    
-    .meta-item {
-      display: flex;
-      justify-content: space-between;
-    }
-    
-    .meta-label {
-      color: #666;
-      font-size: 14px;
-    }
-    
-    .meta-value {
-      color: #333;
-      font-size: 14px;
+
+    .tag {
+      background: var(--background-color);
+      color: var(--text-secondary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 12px;
+      font-size: 0.75rem;
       font-weight: 500;
+      border: 1px solid var(--border-color);
     }
-    
-    .tournament-actions {
-      margin-top: 20px;
+
+    .tag.featured {
+      background: linear-gradient(45deg, #FFD700, #FFA500);
+      color: white;
+      border: none;
     }
-    
+
     .card-actions {
       display: flex;
-      gap: 10px;
-      justify-content: flex-end;
+      gap: 0.75rem;
     }
-    
-    .btn {
-      padding: 10px 20px;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
+
+    .btn-outline-modern {
+      flex: 1;
+      background: none;
+      border: 2px solid var(--border-color);
+      color: var(--text-color);
+      padding: 0.875rem 1.25rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.3s ease;
-      flex: 1;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      overflow: hidden;
     }
-    
-    .btn-primary {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+
+    .btn-outline-modern::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(var(--primary-color-rgb), 0.1), transparent);
+      transition: left 0.6s ease;
+    }
+
+    .btn-outline-modern:hover {
+      border-color: var(--primary-color);
+      background: var(--primary-color);
       color: white;
-    }
-    
-    .btn-primary:hover {
       transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      box-shadow: 0 8px 25px rgba(var(--primary-color-rgb), 0.3);
     }
 
-    .btn-success {
-      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    .btn-outline-modern:hover::before {
+      left: 100%;
+    }
+
+    .btn-primary-modern {
+      flex: 2;
+      position: relative;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border: none;
       color: white;
+      padding: 0.875rem 1.25rem;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow: hidden;
+      box-shadow: 0 4px 15px rgba(var(--primary-color-rgb), 0.3);
     }
 
-    .btn-success:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+    .btn-primary-modern::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+      transition: left 0.6s ease;
     }
 
-    .btn-disabled {
-      background: #e9ecef;
-      color: #6c757d;
+    .btn-primary-modern:hover:not(:disabled) {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 30px rgba(var(--primary-color-rgb), 0.4);
+    }
+
+    .btn-primary-modern:hover:not(:disabled)::before {
+      left: 100%;
+    }
+
+    .btn-primary-modern:disabled {
+      opacity: 0.6;
       cursor: not-allowed;
+      transform: none;
     }
 
-    .btn-disabled:hover {
-      transform: none;
-      box-shadow: none;
+    .btn-content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      position: relative;
+      z-index: 2;
     }
-    
-    .btn-secondary {
-      background: #f8f9fa;
-      color: #333;
-      border: 1px solid #e9ecef;
+
+    .btn-ripple {
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s;
     }
-    
-    .btn-secondary:hover {
-      background: #e9ecef;
+
+    .btn-primary-modern:hover .btn-ripple {
+      left: 100%;
     }
-    
-    .btn-outline {
-      background: transparent;
-      color: #667eea;
-      border: 2px solid #667eea;
-    }
-    
-    .btn-outline:hover {
-      background: #667eea;
-      color: white;
-    }
-    
-    .empty-state {
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state-modern {
       text-align: center;
-      padding: 80px 20px;
+      padding: 5rem 3rem;
+      background: linear-gradient(135deg, var(--surface-color), rgba(var(--primary-color-rgb), 0.02));
+      border-radius: 24px;
+      border: 2px dashed rgba(var(--primary-color-rgb), 0.3);
+      margin: 3rem 0;
+      position: relative;
+      overflow: hidden;
     }
-    
-    .empty-icon {
-      font-size: 64px;
-      margin-bottom: 20px;
+
+    .empty-state-modern::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle, rgba(var(--primary-color-rgb), 0.05) 0%, transparent 70%);
+      animation: rotate 20s linear infinite;
     }
-    
-    .empty-state h2 {
-      color: #333;
-      margin: 0 0 10px 0;
-      font-size: 24px;
-      font-weight: 600;
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
     }
-    
-    .empty-state p {
-      color: #666;
-      margin: 0 0 30px 0;
-      font-size: 16px;
+
+    .empty-illustration {
+      position: relative;
+      display: inline-block;
+      margin-bottom: 3rem;
+      z-index: 2;
     }
-    
+
+    .empty-illustration i {
+      font-size: 6rem;
+      background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+      animation: bounce 3s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.05); }
+    }
+
+    .empty-particles {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+    }
+
+    .particle {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+      border-radius: 50%;
+      opacity: 0.8;
+      box-shadow: 0 0 10px currentColor;
+    }
+
+    .particle:nth-child(1) {
+      top: 20%;
+      left: 20%;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .particle:nth-child(2) {
+      top: 30%;
+      right: 25%;
+      animation: float 4s ease-in-out infinite 1s;
+    }
+
+    .particle:nth-child(3) {
+      bottom: 25%;
+      left: 30%;
+      animation: float 5s ease-in-out infinite 2s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.8; }
+      50% { transform: translateY(-15px) scale(1.2); opacity: 1; }
+    }
+
+    .empty-state-modern h2 {
+      color: var(--text-color);
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      position: relative;
+      z-index: 2;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-state-modern p {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+      margin-bottom: 3rem;
+      position: relative;
+      z-index: 2;
+      max-width: 400px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
+    }
+
+    /* ===== RESPONSIVE DESIGN ===== */
     @media (max-width: 768px) {
-      .header-content {
-        flex-direction: column;
-        gap: 15px;
+      .hero-content {
+        grid-template-columns: 1fr;
         text-align: center;
+        gap: 2rem;
       }
-      
+
+      .hero-title {
+        font-size: 2.5rem;
+      }
+
+      .hero-stats {
+        justify-content: center;
+      }
+
+      .filters-container {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .filter-chips {
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+
       .tournaments-grid {
         grid-template-columns: 1fr;
+        gap: 1.5rem;
       }
-      
-      .tournament-actions {
+
+      .hero-decoration {
+        display: none;
+      }
+
+      .card-actions {
         flex-direction: column;
+      }
+
+      .btn-outline-modern,
+      .btn-primary-modern {
+        flex: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-section {
+        min-height: 400px;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .hero-stats {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .stat-divider {
+        display: none;
+      }
+
+      .tournament-metrics {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+
+      .tournaments-main {
+        padding: 0 1rem;
       }
     }
   `]
@@ -327,19 +1416,109 @@ export class TournamentsComponent implements OnInit {
   @Output() viewTournamentDetails = new EventEmitter<string>();
   
   tournaments: any[] = [];
+  filteredTournaments: any[] = [];
   isLoading = false;
   currentUser: any = null;
   joiningTournaments: Set<string> = new Set();
+  
+  // Search and Filter Properties
+  searchTerm = '';
+  selectedStatus = 'all';
+  viewMode: 'grid' | 'list' = 'grid';
 
   constructor(
     private apiService: ApiService,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    public themeService: ThemeService
   ) {}
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
     this.loadTournaments();
+    this.filteredTournaments = this.tournaments;
+  }
+
+  // Search and Filter Methods
+  onSearch() {
+    this.applyFilters();
+  }
+
+  clearSearch() {
+    this.searchTerm = '';
+    this.applyFilters();
+  }
+
+  filterByStatus(status: string) {
+    this.selectedStatus = status;
+    this.applyFilters();
+  }
+
+  setViewMode(mode: 'grid' | 'list') {
+    this.viewMode = mode;
+  }
+
+  private applyFilters() {
+    let filtered = [...this.tournaments];
+
+    // Apply search filter
+    if (this.searchTerm) {
+      const term = this.searchTerm.toLowerCase();
+      filtered = filtered.filter(tournament => 
+        tournament.name.toLowerCase().includes(term) ||
+        tournament.game.toLowerCase().includes(term) ||
+        tournament.description.toLowerCase().includes(term)
+      );
+    }
+
+    // Apply status filter
+    if (this.selectedStatus !== 'all') {
+      filtered = filtered.filter(tournament => tournament.status === this.selectedStatus);
+    }
+
+    this.filteredTournaments = filtered;
+  }
+
+  // Utility Methods
+  getStatusCount(status: string): number {
+    return this.tournaments.filter(t => t.status === status).length;
+  }
+
+  getStatusText(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'UPCOMING': 'Próximo',
+      'ACTIVE': 'En Vivo',
+      'COMPLETED': 'Finalizado'
+    };
+    return statusMap[status] || status;
+  }
+
+  getGameImage(game: string): string {
+    // Return game-specific background images
+    const gameImages: { [key: string]: string } = {
+      'League of Legends': '/assets/games/lol-bg.jpg',
+      'Valorant': '/assets/games/valorant-bg.jpg',
+      'CS2': '/assets/games/cs2-bg.jpg',
+      'Fortnite': '/assets/games/fortnite-bg.jpg'
+    };
+    return gameImages[game] || '/assets/games/default-bg.jpg';
+  }
+
+  formatDateShort(date: string): string {
+    return new Date(date).toLocaleDateString('es-ES', {
+      day: '2-digit',
+      month: 'short'
+    });
+  }
+
+  getParticipationPercentage(tournament: any): number {
+    const current = tournament.currentParticipants || 0;
+    const max = tournament.maxParticipants || 1;
+    return Math.round((current / max) * 100);
+  }
+
+  trackByTournament(index: number, tournament: any): any {
+    return tournament.id;
   }
 
   loadTournaments() {
@@ -348,6 +1527,7 @@ export class TournamentsComponent implements OnInit {
       next: (response) => {
         // El backend devuelve { data: [...], meta: {...} }
         this.tournaments = response.data || response || [];
+        this.applyFilters(); // Apply filters after loading
         this.isLoading = false;
         console.log('Torneos cargados:', this.tournaments);
       },
@@ -366,6 +1546,7 @@ export class TournamentsComponent implements OnInit {
             status: 'UPCOMING'
           }
         ];
+        this.filteredTournaments = [];
       }
     });
   }
@@ -465,5 +1646,32 @@ export class TournamentsComponent implements OnInit {
         alert('Error al unirse al torneo: ' + (error.error?.message || error.message));
       }
     });
+  }
+
+  getGameIcon(gameName: string): string {
+    const gameIcons: { [key: string]: string } = {
+      'Street Fighter 6': 'fas fa-fist-raised',
+      'Tekken 8': 'fas fa-dragon',
+      'Mortal Kombat 1': 'fas fa-skull-crossbones',
+      'Guilty Gear Strive': 'fas fa-sword',
+      'King of Fighters XV': 'fas fa-crown',
+      'Dragon Ball FighterZ': 'fas fa-bolt',
+      'Granblue Fantasy Versus': 'fas fa-magic',
+      'BlazBlue': 'fas fa-fire',
+      'Soul Calibur VI': 'fas fa-shield-alt',
+      'Injustice 2': 'fas fa-mask',
+      'Marvel vs Capcom': 'fas fa-star',
+      'Super Smash Bros Ultimate': 'fas fa-gamepad',
+      'Super Smash Bros Melee': 'fas fa-trophy',
+      'Valorant': 'fas fa-crosshairs',
+      'Counter-Strike 2': 'fas fa-bullseye',
+      'League of Legends': 'fas fa-chess-king',
+      'Dota 2': 'fas fa-chess-queen',
+      'Rocket League': 'fas fa-rocket',
+      'Fortnite': 'fas fa-parachute-box',
+      'Apex Legends': 'fas fa-mountain'
+    };
+
+    return gameIcons[gameName] || 'fas fa-gamepad';
   }
 }
