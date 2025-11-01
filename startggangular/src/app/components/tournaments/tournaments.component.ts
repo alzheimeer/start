@@ -345,9 +345,76 @@ import { ThemeService } from '../../services/theme.service';
         padding: 0 2rem;
         display: grid;
         grid-template-columns: 1fr auto;
-        gap: 3rem;
+        gap: 2rem;
         align-items: center;
         text-align: left;
+      }
+    }
+
+    /* Ajuste específico para pantallas medianas (768px - 1360px) */
+    @media (min-width: 768px) and (max-width: 1360px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2rem;
+        max-width: 95%;
+      }
+      
+      .hero-actions {
+        justify-self: center;
+        flex-direction: row;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+        max-width: 100%;
+      }
+      
+      .btn-primary-hero,
+      .btn-secondary-hero {
+        min-width: 160px;
+        padding: 0.875rem 1.25rem;
+        font-size: 0.95rem;
+        flex: 0 0 auto;
+      }
+    }
+
+    /* Ajuste específico para el rango problemático (1200px - 1360px) */
+    @media (min-width: 1200px) and (max-width: 1360px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2.5rem;
+        max-width: 90%;
+      }
+      
+      .hero-actions {
+        justify-self: center;
+        flex-direction: row;
+        gap: 1.5rem;
+        justify-content: center;
+        align-items: center;
+      }
+      
+      .btn-primary-hero,
+      .btn-secondary-hero {
+        min-width: 180px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+      }
+    }
+
+    /* Ajuste para pantallas grandes (1360px+) */
+    @media (min-width: 1360px) {
+      .hero-content {
+        grid-template-columns: 1fr auto;
+        text-align: left;
+        gap: 3rem;
+      }
+      
+      .hero-actions {
+        flex-direction: column;
+        gap: 1rem;
+        justify-self: end;
       }
     }
 
@@ -559,12 +626,16 @@ import { ThemeService } from '../../services/theme.service';
       flex-direction: column;
       gap: 0.75rem;
       width: 100%;
+      max-width: 400px;
+      margin: 0 auto;
     }
 
     @media (min-width: 768px) {
       .hero-actions {
         gap: 1rem;
         width: auto;
+        max-width: none;
+        margin: 0;
       }
     }
 

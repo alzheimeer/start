@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router, RouterOutlet } from '@angular/router';
+import { Router, RouterOutlet, NavigationEnd } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { TournamentService, Tournament } from '../../services/tournament.service';
 import { Subscription } from 'rxjs';
@@ -442,6 +442,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private userSubscription?: Subscription;
   private tournamentsSubscription?: Subscription;
   private resizeSubscription?: Subscription;
+  private routerSubscription?: Subscription;
 
   constructor(
     private router: Router,
@@ -466,6 +467,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.currentUser.set(user);
     });
 
+    // Subscribe to router events to update currentView
+    this.routerSubscription = this.router.events.subscribe(event => {
+      if (event instanceof NavigationEnd) {
+        this.updateCurrentViewFromRoute(event.url);
+      }
+    });
+
+    // Set initial view based on current route
+    this.updateCurrentViewFromRoute(this.router.url);
+
     // Load tournaments
     this.loadTournaments();
   }
@@ -474,6 +485,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.userSubscription?.unsubscribe();
     this.tournamentsSubscription?.unsubscribe();
     this.resizeSubscription?.unsubscribe();
+    this.routerSubscription?.unsubscribe();
+  }
+
+  private updateCurrentViewFromRoute(url: string) {
+    if (url.includes('/tournaments')) {
+      this.currentView = 'tournaments';
+    } else if (url.includes('/events')) {
+      this.currentView = 'events';
+    } else if (url.includes('/brackets')) {
+      this.currentView = 'brackets';
+    } else if (url.includes('/users')) {
+      this.currentView = 'users';
+    } else if (url.includes('/matches')) {
+      this.currentView = 'matches';
+    } else if (url.includes('/statistics')) {
+      this.currentView = 'statistics';
+    } else if (url.includes('/configuration')) {
+      this.currentView = 'configuration';
+    } else {
+      this.currentView = 'dashboard';
+    }
   }
 
   private checkScreenSize() {
@@ -516,40 +548,38 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.closeSidebar();
     }
     
-    // Handle navigation logic
+    // Reset detail views
+    this.showTournamentDetail.set(false);
+    this.showEventDetail.set(false);
+    
+    // Navigate using Angular Router
     switch (view) {
       case 'dashboard':
-        // Show dashboard content
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/overview']);
         break;
       case 'tournaments':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/tournaments']);
         break;
       case 'events':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/events']);
         break;
       case 'brackets':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/brackets']);
         break;
       case 'users':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/users']);
         break;
       case 'matches':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/matches']);
         break;
       case 'statistics':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/statistics']);
         break;
       case 'configuration':
-        this.showTournamentDetail.set(false);
-        this.showEventDetail.set(false);
+        this.router.navigate(['/configuration']);
+        break;
+      default:
+        this.router.navigate(['/overview']);
         break;
     }
   }
