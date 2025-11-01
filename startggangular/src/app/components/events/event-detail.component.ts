@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -534,6 +534,8 @@ import { AuthService } from '../../services/auth.service';
   `]
 })
 export class EventDetailComponent implements OnInit {
+  @Input() eventId?: string;
+  
   event: any = null;
   attendees: any[] = [];
   error: string = '';
@@ -549,7 +551,9 @@ export class EventDetailComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
-    const eventId = this.route.snapshot.paramMap.get('id');
+    
+    // Use eventId from Input if available, otherwise get from route
+    const eventId = this.eventId || this.route.snapshot.paramMap.get('id');
     
     if (eventId) {
       this.loadEvent(eventId);

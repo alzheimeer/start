@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -300,6 +300,8 @@ import { AuthService } from '../../services/auth.service';
   `]
 })
 export class EventsComponent implements OnInit {
+  @Output() viewEventDetails = new EventEmitter<string>();
+  
   events: any[] = [];
   isLoading = false;
 
@@ -361,7 +363,12 @@ export class EventsComponent implements OnInit {
   }
 
   viewEvent(id: string) {
-    this.router.navigate(['/events', id]);
+    // Check if we're in dashboard context by checking if parent has viewEventDetails output
+    if (this.viewEventDetails.observers.length > 0) {
+      this.viewEventDetails.emit(id);
+    } else {
+      this.router.navigate(['/events', id]);
+    }
   }
 
   attendEvent(id: string) {

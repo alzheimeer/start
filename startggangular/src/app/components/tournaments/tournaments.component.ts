@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -324,6 +324,8 @@ import { AuthService } from '../../services/auth.service';
   `]
 })
 export class TournamentsComponent implements OnInit {
+  @Output() viewTournamentDetails = new EventEmitter<string>();
+  
   tournaments: any[] = [];
   isLoading = false;
   currentUser: any = null;
@@ -443,7 +445,7 @@ export class TournamentsComponent implements OnInit {
   }
 
   viewTournament(id: string) {
-    this.router.navigate(['/tournaments', id]);
+    this.viewTournamentDetails.emit(id);
   }
 
   joinTournament(id: string) {

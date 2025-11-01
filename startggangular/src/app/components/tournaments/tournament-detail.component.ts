@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -1050,6 +1050,8 @@ import { AuthService } from '../../services/auth.service';
   `]
 })
 export class TournamentDetailComponent implements OnInit {
+  @Input() tournamentId?: string;
+  
   tournament: any = null;
   participants: any[] = [];
   events: any[] = [];
@@ -1074,7 +1076,9 @@ export class TournamentDetailComponent implements OnInit {
 
   ngOnInit() {
     this.currentUser = this.authService.getCurrentUser();
-    const tournamentId = this.route.snapshot.paramMap.get('id');
+    
+    // Usar el Input si está disponible, sino usar la ruta
+    const tournamentId = this.tournamentId || this.route.snapshot.paramMap.get('id');
     
     if (tournamentId) {
       this.loadTournament(tournamentId);

@@ -20,7 +20,7 @@ import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
               <span class="text-white font-bold text-lg">S</span>
             </div>
             <div>
-              <h1 class="text-xl font-bold text-gray-900">Starg.gg</h1>
+              <h1 class="text-xl font-bold text-gray-900">Crank Tournament</h1>
               <p class="text-sm text-gray-500">Esports Platform</p>
             </div>
           </div>
@@ -335,6 +335,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
   upcomingTournaments = signal<Tournament[]>([]);
   registrationTournaments = signal<Tournament[]>([]);
   
+  // Tournament detail view
+  selectedTournamentId = signal<string | null>(null);
+  showTournamentDetail = signal<boolean>(false);
+  
+  // Event detail view
+  selectedEventId = signal<string | null>(null);
+  showEventDetail = signal<boolean>(false);
+  
   private userSubscription?: Subscription;
   private tournamentsSubscription?: Subscription;
 
@@ -485,5 +493,35 @@ export class DashboardComponent implements OnInit, OnDestroy {
     console.log('Joining tournament:', tournament.name);
     // For now, just show a message
     alert(`Te has unido al torneo: ${tournament.name}`);
+  }
+
+  // Tournament detail methods
+  showTournamentDetails(tournamentId: string) {
+    this.selectedTournamentId.set(tournamentId);
+    this.showTournamentDetail.set(true);
+  }
+
+  hideTournamentDetails() {
+    this.selectedTournamentId.set(null);
+    this.showTournamentDetail.set(false);
+  }
+
+  backToTournaments() {
+    this.hideTournamentDetails();
+  }
+
+  // Event detail methods
+  showEventDetails(eventId: string) {
+    this.selectedEventId.set(eventId);
+    this.showEventDetail.set(true);
+  }
+
+  hideEventDetails() {
+    this.selectedEventId.set(null);
+    this.showEventDetail.set(false);
+  }
+
+  backToEvents() {
+    this.hideEventDetails();
   }
 }
