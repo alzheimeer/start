@@ -305,6 +305,7 @@ import { AuthService } from '../../services/auth.service';
         <button class="notification-close" (click)="closeSuccessMessage()">&times;</button>
       </div>
     </div>
+
   `,
   styles: [`
     .detail-container {
@@ -1318,11 +1319,22 @@ export class TournamentDetailComponent implements OnInit {
 
   viewBracket() {
     if (!this.tournament) return;
-    this.router.navigate(['/bracket', this.tournament.id]);
+    // Para torneos sencillos (sin eventos), navegar a /events con queryParams del torneo
+    this.router.navigate(['/events'], {
+      queryParams: { 
+        tournamentId: this.tournament.id,
+        showBracket: 'true'
+      }
+    });
   }
 
   viewEvent(eventId: string) {
-    this.router.navigate(['/events', eventId]);
+    // Navegar al dashboard de eventos con el evento específico
+    this.router.navigate(['/events'], { 
+      queryParams: { 
+        eventId: eventId 
+      } 
+    });
   }
 
   joinEvent(eventId: string) {
@@ -1491,7 +1503,13 @@ export class TournamentDetailComponent implements OnInit {
   }
 
   viewEventBracket(eventId: string) {
-    this.router.navigate(['/events', eventId, 'bracket']);
+    // Navegar al dashboard de eventos y mostrar el bracket
+    this.router.navigate(['/events'], { 
+      queryParams: { 
+        eventId: eventId,
+        showBracket: 'true'
+      } 
+    });
   }
 
   hasEvents(): boolean {
@@ -1505,4 +1523,5 @@ export class TournamentDetailComponent implements OnInit {
       queryParams: { mode: 'admin' } 
     });
   }
+
 }

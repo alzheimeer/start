@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../services/api.service';
@@ -535,6 +535,7 @@ import { AuthService } from '../../services/auth.service';
 })
 export class EventDetailComponent implements OnInit {
   @Input() eventId?: string;
+  @Output() viewBracketDetails = new EventEmitter<string>();
   
   event: any = null;
   attendees: any[] = [];
@@ -810,7 +811,13 @@ export class EventDetailComponent implements OnInit {
   viewBracket() {
     if (!this.event?.id) return;
     
-    // Navegar al visor de brackets del evento
-    this.router.navigate(['/events', this.event.id, 'bracket']);
+    // Check if we're in a dashboard context (parent component is listening for viewBracketDetails)
+    if (this.viewBracketDetails.observed) {
+      // Emit event for internal navigation
+      this.viewBracketDetails.emit(this.event.id);
+    } else {
+      // Navigate to separate page
+      this.router.navigate(['/events', this.event.id, 'bracket']);
+    }
   }
 }
