@@ -13,12 +13,28 @@ import { EventDetailComponent } from './components/events/event-detail.component
 import { BracketViewerComponent } from './components/bracket-viewer/bracket-viewer';
 import { BracketTestComponent } from './components/bracket-test/bracket-test';
 import { WebsocketTestComponent } from './components/websocket-test/websocket-test.component';
+import { DashboardTournamentsComponent } from './components/dashboard/dashboard-tournaments.component';
+import { DashboardEventsComponent } from './components/dashboard/dashboard-events.component';
+import { DashboardOverviewComponent } from './components/dashboard/dashboard-overview.component';
 
 export const routes: Routes = [
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  { 
+    path: '', 
+    component: DashboardComponent,
+    children: [
+      { path: '', redirectTo: 'overview', pathMatch: 'full' },
+      { path: 'overview', component: DashboardOverviewComponent },
+      { path: 'tournaments', component: DashboardTournamentsComponent, canActivate: [AuthGuard] },
+      { path: 'events', component: DashboardEventsComponent, canActivate: [AuthGuard] },
+      { path: 'brackets', component: DashboardOverviewComponent, canActivate: [AuthGuard] },
+      { path: 'users', component: DashboardOverviewComponent, canActivate: [AuthGuard] },
+      { path: 'matches', component: DashboardOverviewComponent, canActivate: [AuthGuard] },
+      { path: 'statistics', component: DashboardOverviewComponent, canActivate: [AuthGuard] },
+      { path: 'configuration', component: DashboardOverviewComponent, canActivate: [AuthGuard] }
+    ]
+  },
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [AuthGuard] },
   { path: 'tournaments', component: TournamentsComponent, canActivate: [AuthGuard] },
   { path: 'tournaments/create', component: TournamentFormComponent, canActivate: [AuthGuard] },
   { path: 'tournaments/edit/:id', component: TournamentFormComponent, canActivate: [AuthGuard] },
@@ -47,5 +63,5 @@ export const routes: Routes = [
   },
   { path: 'test', component: TestComponent },
   { path: 'websocket-test', component: WebsocketTestComponent },
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/' }
 ];
