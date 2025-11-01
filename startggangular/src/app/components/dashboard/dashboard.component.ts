@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, computed, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -12,10 +12,30 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
   standalone: true,
   imports: [CommonModule, RouterOutlet, DashboardAuthModalComponent, ThemeToggleComponent],
   template: `
-    <div class="min-h-screen flex" style="background-color: var(--primary-bg);">
+    <div class="min-h-screen flex relative" style="background-color: var(--primary-bg);">
+      
+      <!-- Mobile Overlay -->
+      <div 
+        *ngIf="isSidebarOpen() && isMobile()"
+        class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden"
+        (click)="closeSidebar()">
+      </div>
+
       <!-- Sidebar -->
-      <aside class="w-64 shadow-lg" style="background-color: var(--secondary-bg);">
-        <div class="p-6">
+      <aside 
+        [class]="sidebarClasses()"
+        style="background-color: var(--secondary-bg);">
+        
+        <!-- Mobile Close Button -->
+        <div class="lg:hidden flex justify-end p-4">
+          <button 
+            (click)="closeSidebar()"
+            class="p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500">
+            <i class="fas fa-times text-xl"></i>
+          </button>
+        </div>
+
+        <div class="p-6 lg:pt-6 pt-0">
           <div class="flex items-center space-x-3">
             <div class="w-10 h-10 bg-gradient-to-r from-purple-600 to-blue-600 rounded-lg flex items-center justify-center">
               <span class="text-white font-bold text-lg">S</span>
@@ -28,16 +48,16 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
         </div>
 
         <!-- Navigation -->
-        <nav class="mt-6 flex-1">
-          <div class="px-6 py-2">
+        <nav class="mt-6 flex-1 px-3">
+          <div class="px-3 py-2">
             <h3 class="text-xs font-semibold uppercase tracking-wider" style="color: var(--secondary-text);">Principal</h3>
           </div>
           <ul class="mt-2 space-y-1">
             <li>
               <button (click)="navigateTo('dashboard')" 
                       [class.active]="currentView === 'dashboard'"
-                      class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
-                <i class="fas fa-chart-line w-5"></i>
+                      class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                <i class="fas fa-chart-line w-5 text-center"></i>
                 <span class="font-medium">Dashboard</span>
               </button>
             </li>
@@ -45,63 +65,63 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
               <li>
                 <button (click)="navigateTo('tournaments')" 
                         [class.active]="currentView === 'tournaments'"
-                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
-                  <i class="fas fa-trophy w-5"></i>
+                        class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                  <i class="fas fa-trophy w-5 text-center"></i>
                   <span class="font-medium">Torneos</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('events')" 
                         [class.active]="currentView === 'events'"
-                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
-                  <i class="fas fa-calendar-alt w-5"></i>
+                        class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                  <i class="fas fa-calendar-alt w-5 text-center"></i>
                   <span class="font-medium">Eventos</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('brackets')" 
                         [class.active]="currentView === 'brackets'"
-                        class="nav-button w-full text-left px-6 py-3 flex items-center space-x-3">
-                  <i class="fas fa-sitemap w-5"></i>
+                        class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                  <i class="fas fa-sitemap w-5 text-center"></i>
                   <span class="font-medium">Brackets</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('users')" 
-                        [class]="currentView === 'users' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                        class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
-                  <i class="fas fa-users w-5"></i>
+                        [class.active]="currentView === 'users'"
+                        class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                  <i class="fas fa-users w-5 text-center"></i>
                   <span class="font-medium">Usuarios</span>
                 </button>
               </li>
               <li>
                 <button (click)="navigateTo('matches')" 
-                        [class]="currentView === 'matches' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                        class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
-                  <i class="fas fa-gamepad w-5"></i>
+                        [class.active]="currentView === 'matches'"
+                        class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                  <i class="fas fa-gamepad w-5 text-center"></i>
                   <span class="font-medium">Partidas</span>
                 </button>
               </li>
             </div>
           </ul>
 
-          <div class="px-6 py-2 mt-8" *ngIf="currentUser">
+          <div class="px-3 py-2 mt-8" *ngIf="currentUser">
             <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Administración</h3>
           </div>
           <ul class="mt-2 space-y-1" *ngIf="currentUser">
             <li>
               <button (click)="navigateTo('statistics')" 
-                      [class]="currentView === 'statistics' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                      class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
-                <i class="fas fa-chart-bar w-5"></i>
+                      [class.active]="currentView === 'statistics'"
+                      class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                <i class="fas fa-chart-bar w-5 text-center"></i>
                 <span class="font-medium">Estadísticas</span>
               </button>
             </li>
             <li>
               <button (click)="navigateTo('configuration')" 
-                      [class]="currentView === 'configuration' ? 'bg-purple-50 border-r-2 border-purple-500 text-purple-700' : 'text-gray-700 hover:bg-gray-50'"
-                      class="w-full text-left px-6 py-3 flex items-center space-x-3 transition-colors duration-200">
-                <i class="fas fa-cog w-5"></i>
+                      [class.active]="currentView === 'configuration'"
+                      class="nav-button w-full text-left px-3 py-3 flex items-center space-x-3 rounded-lg transition-all duration-200">
+                <i class="fas fa-cog w-5 text-center"></i>
                 <span class="font-medium">Configuración</span>
               </button>
             </li>
@@ -109,7 +129,7 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
         </nav>
 
         <!-- User Section (Bottom of Sidebar) -->
-        <div class="p-4 border-t border-gray-200 bg-gray-50">
+        <div class="p-4 border-t border-gray-200 bg-gray-50 mt-auto">
           <div class="flex items-center" *ngIf="currentUser; else loginPrompt">
             <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 flex items-center justify-center text-white font-semibold text-sm">
               {{ getUserInitials() }}
@@ -129,24 +149,31 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
       </aside>
 
       <!-- Main Content -->
-      <div class="flex-1 flex flex-col overflow-hidden">
+      <div class="flex-1 flex flex-col overflow-hidden min-w-0">
         <!-- Header -->
-        <header style="background-color: var(--secondary-bg); border-color: var(--border-color);" class="shadow-sm border-b">
-          <div class="flex items-center justify-between px-6 py-4">
-            <div class="flex items-center">
-              <h1 class="header-title text-2xl font-semibold">{{ getPageTitle() }}</h1>
+        <header style="background-color: var(--secondary-bg); border-color: var(--border-color);" class="shadow-sm border-b sticky top-0 z-30">
+          <div class="flex items-center justify-between px-4 lg:px-6 py-4">
+            <div class="flex items-center space-x-4">
+              <!-- Mobile Hamburger Menu -->
+              <button 
+                (click)="toggleSidebar()"
+                class="lg:hidden p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <i class="fas fa-bars text-xl"></i>
+              </button>
+              
+              <h1 class="header-title text-xl lg:text-2xl font-semibold truncate">{{ getPageTitle() }}</h1>
             </div>
             
-            <div class="flex items-center space-x-4">
+            <div class="flex items-center space-x-2 lg:space-x-4">
               <!-- Theme Toggle - always visible -->
               <app-theme-toggle></app-theme-toggle>
               
               <!-- Notifications and actions - only for authenticated users -->
-              <div *ngIf="currentUser()" class="flex items-center space-x-3">
-                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity">
+              <div *ngIf="currentUser()" class="flex items-center space-x-2 lg:space-x-3">
+                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity hidden sm:block">
                   <i class="fas fa-bell text-lg"></i>
                 </button>
-                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity">
+                <button style="color: var(--secondary-text);" class="p-2 hover:opacity-75 transition-opacity hidden sm:block">
                   <i class="fas fa-envelope text-lg"></i>
                 </button>
                 
@@ -186,9 +213,10 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
               <div *ngIf="!currentUser()">
                 <button 
                   (click)="showAuthModal()"
-                  class="bg-purple-600 text-white px-4 py-2 rounded-md hover:bg-purple-700 transition-colors duration-200 text-sm font-medium">
-                  <i class="fas fa-sign-in-alt mr-2"></i>
-                  Iniciar Sesión
+                  class="bg-purple-600 text-white px-3 lg:px-4 py-2 rounded-md hover:bg-purple-700 transition-colors duration-200 text-sm font-medium">
+                  <i class="fas fa-sign-in-alt mr-1 lg:mr-2"></i>
+                  <span class="hidden sm:inline">Iniciar Sesión</span>
+                  <span class="sm:hidden">Login</span>
                 </button>
               </div>
             </div>
@@ -196,7 +224,7 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
         </header>
 
         <!-- Content Area -->
-        <main class="main-content flex-1 overflow-x-hidden overflow-y-auto p-6">
+        <main class="main-content flex-1 overflow-x-hidden overflow-y-auto p-4 lg:p-6">
           <!-- Public Overview for unauthenticated users -->
           <div *ngIf="!currentUser() && currentView === 'dashboard'" class="space-y-6">
             <!-- Active Tournaments -->
@@ -341,7 +369,6 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
     .nav-button.active {
       background-color: var(--accent-color);
       color: white;
-      border-right: 2px solid var(--accent-color);
     }
     
     .main-content {
@@ -351,6 +378,33 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
     .header-title {
       color: var(--primary-text);
     }
+
+    /* Sidebar responsive styles */
+    .sidebar-mobile {
+      transform: translateX(-100%);
+    }
+    
+    .sidebar-mobile.open {
+      transform: translateX(0);
+    }
+    
+    /* Smooth transitions for sidebar */
+    aside {
+      transition: transform 0.3s ease-in-out;
+    }
+    
+    /* Mobile optimizations */
+    @media (max-width: 1023px) {
+      .nav-button {
+        padding: 0.75rem;
+        font-size: 0.875rem;
+      }
+      
+      .nav-button i {
+        width: 1.25rem;
+        font-size: 1rem;
+      }
+    }
   `]
 })
 export class DashboardComponent implements OnInit, OnDestroy {
@@ -358,6 +412,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   currentUser = signal<any>(null);
   showUserDropdown = signal(false);
   showAuthModalFlag = signal(false);
+  
+  // Sidebar state management with signals
+  isSidebarOpen = signal(false);
+  isMobile = signal(false);
+  
+  // Computed property for sidebar classes
+  sidebarClasses = computed(() => {
+    const baseClasses = 'fixed lg:relative top-0 left-0 z-50 w-64 h-full shadow-lg lg:shadow-none flex flex-col';
+    const mobileClasses = this.isMobile() ? 'sidebar-mobile' : '';
+    const openClass = this.isSidebarOpen() && this.isMobile() ? 'open' : '';
+    
+    return `${baseClasses} ${mobileClasses} ${openClass}`.trim();
+  });
   
   // Tournament data
   activeTournaments = signal<Tournament[]>([]);
@@ -374,28 +441,116 @@ export class DashboardComponent implements OnInit, OnDestroy {
   
   private userSubscription?: Subscription;
   private tournamentsSubscription?: Subscription;
+  private resizeSubscription?: Subscription;
 
   constructor(
     private router: Router,
     private authService: AuthService,
     private tournamentService: TournamentService
-  ) {}
+  ) {
+    // Effect to handle window resize
+    effect(() => {
+      if (typeof window !== 'undefined') {
+        this.checkScreenSize();
+        this.setupResizeListener();
+      }
+    });
+  }
 
   ngOnInit() {
+    this.checkScreenSize();
+    this.setupResizeListener();
+    
+    // Subscribe to user changes
     this.userSubscription = this.authService.currentUser$.subscribe(user => {
       this.currentUser.set(user);
     });
-    
-    // Load tournament data
+
+    // Load tournaments
     this.loadTournaments();
   }
 
   ngOnDestroy() {
-    if (this.userSubscription) {
-      this.userSubscription.unsubscribe();
+    this.userSubscription?.unsubscribe();
+    this.tournamentsSubscription?.unsubscribe();
+    this.resizeSubscription?.unsubscribe();
+  }
+
+  private checkScreenSize() {
+    if (typeof window !== 'undefined') {
+      const isMobileScreen = window.innerWidth < 1024; // lg breakpoint
+      this.isMobile.set(isMobileScreen);
+      
+      // Auto-close sidebar on mobile when screen size changes
+      if (isMobileScreen && this.isSidebarOpen()) {
+        this.isSidebarOpen.set(false);
+      }
     }
-    if (this.tournamentsSubscription) {
-      this.tournamentsSubscription.unsubscribe();
+  }
+
+  private setupResizeListener() {
+    if (typeof window !== 'undefined') {
+      this.resizeSubscription = new Subscription();
+      const resizeHandler = () => this.checkScreenSize();
+      window.addEventListener('resize', resizeHandler);
+      
+      this.resizeSubscription.add(() => {
+        window.removeEventListener('resize', resizeHandler);
+      });
+    }
+  }
+
+  toggleSidebar() {
+    this.isSidebarOpen.update(current => !current);
+  }
+
+  closeSidebar() {
+    this.isSidebarOpen.set(false);
+  }
+
+  navigateTo(view: string) {
+    this.currentView = view;
+    
+    // Close sidebar on mobile after navigation
+    if (this.isMobile()) {
+      this.closeSidebar();
+    }
+    
+    // Handle navigation logic
+    switch (view) {
+      case 'dashboard':
+        // Show dashboard content
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'tournaments':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'events':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'brackets':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'users':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'matches':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'statistics':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
+      case 'configuration':
+        this.showTournamentDetail.set(false);
+        this.showEventDetail.set(false);
+        break;
     }
   }
 
@@ -414,23 +569,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.tournamentService.getRegistrationOpenTournaments().subscribe(tournaments => {
       this.registrationTournaments.set(tournaments);
     });
-  }
-
-  navigateTo(view: string) {
-    // Only allow navigation to protected routes if user is authenticated
-    const protectedRoutes = ['tournaments', 'events', 'brackets', 'users', 'matches', 'statistics', 'configuration'];
-    
-    if (protectedRoutes.includes(view) && !this.currentUser()) {
-      this.showAuthModal();
-      return;
-    }
-
-    this.currentView = view;
-    if (view === 'dashboard') {
-      this.router.navigate(['/']);
-    } else {
-      this.router.navigate([`/${view}`]);
-    }
   }
 
   showAuthModal() {
