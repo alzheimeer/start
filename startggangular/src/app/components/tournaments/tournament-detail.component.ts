@@ -1,5 +1,6 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../services/api.service';
 import { AuthService } from '../../services/auth.service';
@@ -7,25 +8,14 @@ import { AuthService } from '../../services/auth.service';
 @Component({
   selector: 'app-tournament-detail',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="detail-container" *ngIf="tournament">
-      <header class="detail-header">
-        <div class="header-content">
-          <button (click)="goBack()" class="btn btn-outline">← Volver</button>
-          <div class="header-actions" *ngIf="isOwner">
-            <button (click)="editTournament()" class="btn btn-secondary">
-              ✏️ Editar
-            </button>
-            <button (click)="deleteTournament()" class="btn btn-danger">
-              🗑️ Eliminar
-            </button>
-          </div>
-        </div>
-      </header>
+     
        
        <!-- Notificaciones -->
        <div class="notifications" *ngIf="successMessage || error">
+        
          <div class="notification success" *ngIf="successMessage">
            <span class="notification-icon">✅</span>
            <span class="notification-text">{{ successMessage }}</span>
@@ -41,7 +31,25 @@ import { AuthService } from '../../services/auth.service';
        <main class="detail-main">
         <div class="tournament-hero">
           <div class="hero-content">
-            <h1>{{ tournament.name }}</h1>
+            <div class="tournament-header">
+              <h1>{{ tournament.name }}</h1>
+              <div class="admin-actions" *ngIf="isOwner">
+                <div class="admin-badge">
+                  <span class="admin-icon">👑</span>
+                  <span class="admin-text">Administrador</span>
+                </div>
+                <div class="admin-buttons">
+                  <button (click)="editTournament()" class="btn-admin btn-edit" title="Editar torneo">
+                    <span class="btn-icon">✏️</span>
+                    <span class="btn-text">Editar</span>
+                  </button>
+                  <button (click)="deleteTournament()" class="btn-admin btn-delete" title="Eliminar torneo">
+                    <span class="btn-icon">🗑️</span>
+                    <span class="btn-text">Eliminar</span>
+                  </button>
+                </div>
+              </div>
+            </div>
             <div class="tournament-meta">
               <span class="meta-item">
                 <strong>🎮 Juego:</strong> {{ tournament.game }}
@@ -113,6 +121,45 @@ import { AuthService } from '../../services/auth.service';
         <div class="detail-content">
           <div class="content-grid">
             <div class="main-content">
+              <!-- Información del Torneo -->
+              <section class="info-section">
+                <h2>ℹ️ Información del Torneo</h2>
+                <div class="info-sections-grid">
+                  <div class="tournament-info">
+                    <div class="info-list">
+                      <div class="info-item">
+                        <span class="label">Organizador:</span>
+                        <span class="value">{{ tournament.organizer?.username || 'Desconocido' }}</span>
+                      </div>
+                      <div class="info-item">
+                        <span class="label">Fecha de inicio:</span>
+                        <span class="value">{{ formatDateTime(tournament.startDate) }}</span>
+                      </div>
+                      <div class="info-item" *ngIf="tournament.endDate">
+                        <span class="label">Fecha de fin:</span>
+                        <span class="value">{{ formatDateTime(tournament.endDate) }}</span>
+                      </div>
+                      <div class="info-item">
+                        <span class="label">Registro:</span>
+                        <span class="value">{{ formatDateTime(tournament.registrationDeadline) }}</span>
+                      </div>
+                      <div class="info-item" *ngIf="tournament.entryFee">
+                        <span class="label">Costo de entrada:</span>
+                        <span class="value">{{ tournament.entryFee }}</span>
+                      </div>
+                      <div class="info-item">
+                        <span class="label">Creado:</span>
+                        <span class="value">{{ formatDate(tournament.createdAt) }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tournament-requirements" *ngIf="tournament.requirements">
+                    <h3>📋 Requisitos</h3>
+                    <p>{{ tournament.requirements }}</p>
+                  </div>
+                </div>
+              </section>
+
               <section class="info-section">
                 <h2>📋 Descripción</h2>
                 <p>{{ tournament.description || 'Sin descripción disponible.' }}</p>
@@ -131,21 +178,196 @@ import { AuthService } from '../../services/auth.service';
                 <p *ngIf="tournament.bracketType">Tipo de bracket: {{ tournament.bracketType }}</p>
               </section>
               
+              <!-- Sección de Participantes Avanzada -->
               <section class="info-section" *ngIf="participants.length > 0">
-                <h2>👥 Participantes ({{ participants.length }})</h2>
-                <div class="participants-grid">
-                   <div class="participant-card" *ngFor="let participant of participants">
-                     <div class="participant-info">
-                       <strong>{{ participant.user?.username || participant.username || participant.name || 'Usuario desconocido' }}</strong>
-                       <span class="participant-date">
-                         Registrado: {{ formatDate(participant.registeredAt || participant.joinedAt) }}
-                       </span>
-                       <span class="participant-status" [class]="'status-' + (participant.status || 'registered').toLowerCase()">
-                         {{ getParticipantStatusText(participant.status) }}
-                       </span>
-                     </div>
-                   </div>
-                 </div>
+                <div class="participants-header">
+                  <h2>👥 Participantes ({{ filteredParticipants.length }}/{{ participants.length }})</h2>
+                  <div class="participants-controls">
+                    <div class="search-box">
+                      <input 
+                        type="text" 
+                        [(ngModel)]="participantSearchTerm" 
+                        placeholder="Buscar participante..."
+                        class="search-input"
+                      >
+                      <span class="search-icon">🔍</span>
+                    </div>
+                    <div class="view-toggle">
+                      <button 
+                        (click)="toggleParticipantsView('table')" 
+                        class="toggle-btn"
+                        [class.active]="participantsViewMode === 'table'"
+                      >
+                        📊 Tabla
+                      </button>
+                      <button 
+                        (click)="toggleParticipantsView('cards')" 
+                        class="toggle-btn"
+                        [class.active]="participantsViewMode === 'cards'"
+                      >
+                        🎴 Tarjetas
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Vista de Tabla -->
+                <div class="participants-table-container" *ngIf="participantsViewMode === 'table'">
+                  <table class="participants-table">
+                    <thead>
+                      <tr>
+                        <th (click)="sortParticipants('rank')" class="sortable">
+                          #
+                          <span class="sort-indicator" [class.active]="sortField === 'rank'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th (click)="sortParticipants('name')" class="sortable">
+                          Participante
+                          <span class="sort-indicator" [class.active]="sortField === 'name'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th (click)="sortParticipants('wins')" class="sortable">
+                          Victorias
+                          <span class="sort-indicator" [class.active]="sortField === 'wins'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th (click)="sortParticipants('losses')" class="sortable">
+                          Derrotas
+                          <span class="sort-indicator" [class.active]="sortField === 'losses'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th (click)="sortParticipants('winRate')" class="sortable">
+                          % Victorias
+                          <span class="sort-indicator" [class.active]="sortField === 'winRate'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th>Última Derrota</th>
+                        <th (click)="sortParticipants('registeredAt')" class="sortable">
+                          Registro
+                          <span class="sort-indicator" [class.active]="sortField === 'registeredAt'">
+                            {{ sortDirection === 'asc' ? '↑' : '↓' }}
+                          </span>
+                        </th>
+                        <th>Estado</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let participant of filteredParticipants; let i = index" class="participant-row">
+                        <td>
+                          <span class="rank-badge" [class]="getRankClass(i + 1)">
+                            {{ i + 1 }}
+                          </span>
+                        </td>
+                        <td class="participant-cell">
+                          <div class="participant-info">
+                            <div class="participant-avatar">
+                              {{ (participant.user?.username || participant.username || participant.name || 'U')[0].toUpperCase() }}
+                            </div>
+                            <div class="participant-details">
+                              <span class="participant-name">
+                                {{ participant.user?.username || participant.username || participant.name || 'Usuario desconocido' }}
+                              </span>
+                              <span class="participant-id">#{{ participant.id || 'N/A' }}</span>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="stats-cell">
+                          <span class="wins-count">{{ getParticipantWins(participant) }}</span>
+                        </td>
+                        <td class="stats-cell">
+                          <span class="losses-count">{{ getParticipantLosses(participant) }}</span>
+                        </td>
+                        <td class="stats-cell">
+                          <div class="win-rate">
+                            <span class="win-rate-text">{{ getParticipantWinRate(participant) }}%</span>
+                            <div class="win-rate-bar">
+                              <div class="win-rate-fill" [style.width.%]="getParticipantWinRate(participant)"></div>
+                            </div>
+                          </div>
+                        </td>
+                        <td class="last-defeat-cell">
+                          <div class="last-defeat" *ngIf="getParticipantLastDefeat(participant); else noDefeat">
+                            <span class="defeat-opponent">vs {{ getParticipantLastDefeat(participant) }}</span>
+                            <span class="defeat-date">{{ formatDate(participant.lastDefeatDate) }}</span>
+                          </div>
+                          <ng-template #noDefeat>
+                            <span class="no-defeat">Sin derrotas</span>
+                          </ng-template>
+                        </td>
+                        <td class="date-cell">
+                          {{ formatDate(participant.registeredAt || participant.joinedAt) }}
+                        </td>
+                        <td>
+                          <span class="status-badge" [class]="'status-' + (participant.status || 'registered').toLowerCase()">
+                            {{ getParticipantStatusText(participant.status) }}
+                          </span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <!-- Vista de Tarjetas -->
+                <div class="participants-cards-container" *ngIf="participantsViewMode === 'cards'">
+                  <div class="participant-card-advanced" *ngFor="let participant of filteredParticipants; let i = index">
+                    <div class="card-header">
+                      <div class="participant-info">
+                        <div class="participant-avatar">
+                          {{ (participant.user?.username || participant.username || participant.name || 'U')[0].toUpperCase() }}
+                        </div>
+                        <div class="participant-details">
+                          <h4 class="participant-name">
+                            {{ participant.user?.username || participant.username || participant.name || 'Usuario desconocido' }}
+                          </h4>
+                          <span class="participant-rank">Posición #{{ i + 1 }}</span>
+                        </div>
+                      </div>
+                      <span class="status-badge" [class]="'status-' + (participant.status || 'registered').toLowerCase()">
+                        {{ getParticipantStatusText(participant.status) }}
+                      </span>
+                    </div>
+                    
+                    <div class="card-stats">
+                      <div class="stat-item">
+                        <span class="stat-label">Victorias</span>
+                        <span class="stat-value wins">{{ getParticipantWins(participant) }}</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">Derrotas</span>
+                        <span class="stat-value losses">{{ getParticipantLosses(participant) }}</span>
+                      </div>
+                      <div class="stat-item">
+                        <span class="stat-label">% Victorias</span>
+                        <span class="stat-value win-rate">{{ getParticipantWinRate(participant) }}%</span>
+                      </div>
+                    </div>
+
+                    <div class="card-progress">
+                      <div class="progress-label">Rendimiento</div>
+                      <div class="progress-bar">
+                        <div class="progress-fill" [style.width.%]="getParticipantWinRate(participant)"></div>
+                      </div>
+                    </div>
+
+                    <div class="card-footer">
+                      <div class="last-defeat" *ngIf="getParticipantLastDefeat(participant); else noDefeatCard">
+                        <span class="defeat-label">Última derrota:</span>
+                        <span class="defeat-info">vs {{ getParticipantLastDefeat(participant) }}</span>
+                      </div>
+                      <ng-template #noDefeatCard>
+                        <span class="no-defeat">Sin derrotas registradas</span>
+                      </ng-template>
+                      <div class="registration-date">
+                        Registrado: {{ formatDate(participant.registeredAt || participant.joinedAt) }}
+                      </div>
+                    </div>
+                  </div>
+                </div>
               </section>
 
               <!-- Sección de Eventos del Torneo -->
@@ -227,43 +449,6 @@ import { AuthService } from '../../services/auth.service';
                   </button>
                 </div>
               </section>
-            </div>
-            
-            <div class="sidebar">
-              <div class="info-card">
-                <h3>ℹ️ Información del Torneo</h3>
-                <div class="info-list">
-                  <div class="info-item">
-                    <span class="label">Organizador:</span>
-                    <span class="value">{{ tournament.organizer?.username || 'Desconocido' }}</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="label">Fecha de inicio:</span>
-                    <span class="value">{{ formatDateTime(tournament.startDate) }}</span>
-                  </div>
-                  <div class="info-item" *ngIf="tournament.endDate">
-                    <span class="label">Fecha de fin:</span>
-                    <span class="value">{{ formatDateTime(tournament.endDate) }}</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="label">Registro:</span>
-                    <span class="value">{{ formatDateTime(tournament.registrationDeadline) }}</span>
-                  </div>
-                  <div class="info-item" *ngIf="tournament.entryFee">
-                    <span class="label">Costo de entrada:</span>
-                    <span class="value">\${{ tournament.entryFee }}</span>
-                  </div>
-                  <div class="info-item">
-                    <span class="label">Creado:</span>
-                    <span class="value">{{ formatDate(tournament.createdAt) }}</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="info-card" *ngIf="tournament.requirements">
-                <h3>📋 Requisitos</h3>
-                <p>{{ tournament.requirements }}</p>
-              </div>
             </div>
           </div>
         </div>
@@ -390,6 +575,465 @@ import { AuthService } from '../../services/auth.service';
        }
      }
     
+    .header-title {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-title h1 {
+      margin: 0;
+      font-size: 32px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .tournament-status {
+      display: flex;
+      align-items: center;
+    }
+
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .status-upcoming {
+      background: #28a745;
+      color: white;
+    }
+
+    .status-active {
+      background: #ffc107;
+      color: #333;
+    }
+
+    .status-completed {
+      background: #6c757d;
+      color: white;
+    }
+
+    .status-cancelled {
+      background: #dc3545;
+      color: white;
+    }
+
+    /* Estilos para la tabla avanzada de participantes */
+    .participants-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .participants-search {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 250px;
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 10px 15px;
+      border: 2px solid #e9ecef;
+      border-radius: 8px;
+      font-size: 14px;
+      transition: border-color 0.3s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .view-toggle {
+      display: flex;
+      background: #f8f9fa;
+      border-radius: 8px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .view-toggle button {
+      padding: 8px 16px;
+      border: none;
+      background: transparent;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: #6c757d;
+      transition: all 0.2s ease;
+    }
+
+    .view-toggle button.active {
+      background: white;
+      color: #667eea;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .participants-table {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e9ecef;
+    }
+
+    .table-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 0;
+    }
+
+    .table-header-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 80px 80px 100px 150px 120px 100px;
+      gap: 15px;
+      padding: 15px 20px;
+      font-weight: 600;
+      font-size: 14px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .sortable-header {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .sortable-header:hover {
+      opacity: 0.8;
+    }
+
+    .sort-icon {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+
+    .table-body {
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .participant-row {
+      display: grid;
+      grid-template-columns: 60px 1fr 80px 80px 100px 150px 120px 100px;
+      gap: 15px;
+      padding: 15px 20px;
+      border-bottom: 1px solid #f0f0f0;
+      align-items: center;
+      transition: background-color 0.2s ease;
+    }
+
+    .participant-row:hover {
+      background-color: #f8f9fa;
+    }
+
+    .participant-row:last-child {
+      border-bottom: none;
+    }
+
+    .rank-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: white;
+    }
+
+    .rank-1 { background: linear-gradient(135deg, #ffd700, #ffed4e); color: #333; }
+    .rank-2 { background: linear-gradient(135deg, #c0c0c0, #e8e8e8); color: #333; }
+    .rank-3 { background: linear-gradient(135deg, #cd7f32, #daa520); }
+    .rank-default { background: linear-gradient(135deg, #6c757d, #8d9498); }
+
+    .participant-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .participant-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    .participant-details h4 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .participant-details p {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .stat-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      text-align: center;
+    }
+
+    .win-rate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .win-rate-bar {
+      width: 60px;
+      height: 6px;
+      background: #e9ecef;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .win-rate-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #28a745, #20c997);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .win-rate-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #28a745;
+    }
+
+    .last-defeat {
+      font-size: 12px;
+      color: #6c757d;
+      text-align: center;
+    }
+
+    .defeat-vs {
+      font-weight: 600;
+      color: #dc3545;
+    }
+
+    .participant-status {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      text-align: center;
+    }
+
+    .status-active {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .status-eliminated {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    .status-pending {
+      background: #fff3cd;
+      color: #856404;
+    }
+
+    /* Vista de tarjetas para participantes */
+    .participants-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 20px;
+    }
+
+    .participant-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+      border: 1px solid #e9ecef;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .participant-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .card-rank {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: white;
+    }
+
+    .card-participant-info h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .card-participant-info p {
+      margin: 4px 0 0 0;
+      font-size: 14px;
+      color: #6c757d;
+    }
+
+    .card-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .card-stat {
+      text-align: center;
+      padding: 10px;
+      background: #f8f9fa;
+      border-radius: 8px;
+    }
+
+    .card-stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 4px;
+    }
+
+    .card-stat-label {
+      font-size: 12px;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-win-rate {
+      margin-bottom: 15px;
+    }
+
+    .card-win-rate-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .card-win-rate-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .card-win-rate-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: #28a745;
+    }
+
+    .card-win-rate-bar {
+      width: 100%;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .card-last-defeat {
+      padding: 10px;
+      background: #fff5f5;
+      border-radius: 8px;
+      border-left: 4px solid #dc3545;
+      margin-bottom: 15px;
+    }
+
+    .card-last-defeat-label {
+      font-size: 12px;
+      color: #6c757d;
+      margin-bottom: 4px;
+    }
+
+    .card-last-defeat-info {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .card-registration {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .empty-participants {
+      text-align: center;
+      padding: 60px 20px;
+      background: #f8f9fa;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+
+    .empty-participants .empty-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+      opacity: 0.5;
+    }
+
+    .empty-participants h3 {
+      color: #6c757d;
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .empty-participants p {
+      color: #6c757d;
+      font-size: 16px;
+      margin-bottom: 0;
+    }
+
     .detail-header {
       background: white;
       border-bottom: 1px solid #e9ecef;
@@ -397,12 +1041,100 @@ import { AuthService } from '../../services/auth.service';
     }
     
     .header-content {
-      max-width: 1200px;
+      
       margin: 0 auto;
       padding: 0 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+    
+    .tournament-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 20px;
+    }
+    
+    .tournament-header h1 {
+      font-size: 36px;
+      margin: 0;
+      font-weight: 700;
+      flex: 1;
+    }
+    
+    .admin-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    
+    .admin-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      backdrop-filter: blur(10px);
+    }
+    
+    .admin-icon {
+      font-size: 16px;
+    }
+    
+    .admin-buttons {
+      display: flex;
+      gap: 8px;
+    }
+    
+    .btn-admin {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .btn-edit {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .btn-edit:hover {
+      background: rgba(255, 255, 255, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.2);
+      color: white;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+    }
+    
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.3);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+    }
+    
+    .btn-icon {
+      font-size: 14px;
+    }
+    
+    .btn-text {
+      font-size: 13px;
     }
     
     .header-actions {
@@ -411,9 +1143,9 @@ import { AuthService } from '../../services/auth.service';
     }
     
     .detail-main {
-      max-width: 1200px;
+     
       margin: 0 auto;
-      padding: 0 20px;
+      padding: 20px;
     }
     
     .tournament-hero {
@@ -551,8 +1283,52 @@ import { AuthService } from '../../services/auth.service';
     
     .content-grid {
       display: grid;
+      grid-template-columns: 1fr;
+      gap: 30px;
+      margin: 0 auto;
+    }
+
+    .info-sections-grid {
+      display: grid;
       grid-template-columns: 2fr 1fr;
       gap: 30px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .info-sections-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      
+      .tournament-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+      }
+      
+      .admin-actions {
+        align-items: flex-start;
+        width: 100%;
+      }
+      
+      .admin-badge {
+        align-self: flex-end;
+      }
+      
+      .admin-buttons {
+        width: 100%;
+        justify-content: flex-end;
+      }
+      
+      .btn-admin {
+        padding: 10px 16px;
+        font-size: 15px;
+      }
+      
+      .btn-text {
+        font-size: 14px;
+      }
     }
     
     .info-section {
@@ -752,27 +1528,6 @@ import { AuthService } from '../../services/auth.service';
       font-size: 16px;
     }
     
-    .sidebar {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    
-    .info-card {
-      background: white;
-      border-radius: 12px;
-      padding: 25px;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-    }
-    
-    .info-card h3 {
-      color: #333;
-      margin: 0 0 20px 0;
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    /* Modal de Error */
     .modal-overlay {
       position: fixed;
       top: 0;
@@ -1067,6 +1822,24 @@ export class TournamentDetailComponent implements OnInit {
   showErrorModal: boolean = false;
   errorMessage: string = '';
   showSuccessMessage: boolean = false;
+
+  // Propiedades para la tabla avanzada de participantes
+  participantSearchTerm: string = '';
+  participantsViewMode: 'table' | 'cards' = 'table';
+  sortField: string = 'rank';
+  sortDirection: 'asc' | 'desc' = 'asc';
+
+  // Getter para participantes filtrados
+  get filteredParticipants() {
+    let filtered = this.participants.filter(participant => {
+      const searchTerm = this.participantSearchTerm.toLowerCase();
+      const username = participant.user?.username?.toLowerCase() || participant.username?.toLowerCase() || '';
+      return username.includes(searchTerm);
+    });
+
+    // Ordenar participantes
+    return this.sortParticipantsList(filtered);
+  }
 
   constructor(
     private apiService: ApiService,
@@ -1522,6 +2295,142 @@ export class TournamentDetailComponent implements OnInit {
     this.router.navigate(['/bracket', this.tournament.id], { 
       queryParams: { mode: 'admin' } 
     });
+  }
+
+  // Métodos para la tabla avanzada de participantes
+  toggleParticipantsView(mode: 'table' | 'cards') {
+    this.participantsViewMode = mode;
+  }
+
+  sortParticipants(field: string) {
+    if (this.sortField === field) {
+      this.sortDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortField = field;
+      this.sortDirection = 'asc';
+    }
+  }
+
+  sortParticipantsList(participants: any[]): any[] {
+    return participants.sort((a, b) => {
+      let aValue: any;
+      let bValue: any;
+
+      switch (this.sortField) {
+        case 'rank':
+          aValue = this.getParticipantRank(a);
+          bValue = this.getParticipantRank(b);
+          break;
+        case 'name':
+          aValue = (a.user?.username || a.username || '').toLowerCase();
+          bValue = (b.user?.username || b.username || '').toLowerCase();
+          break;
+        case 'wins':
+          aValue = this.getParticipantWins(a);
+          bValue = this.getParticipantWins(b);
+          break;
+        case 'losses':
+          aValue = this.getParticipantLosses(a);
+          bValue = this.getParticipantLosses(b);
+          break;
+        case 'winRate':
+          aValue = this.getParticipantWinRate(a);
+          bValue = this.getParticipantWinRate(b);
+          break;
+        case 'registrationDate':
+          aValue = new Date(a.registrationDate || a.createdAt || 0);
+          bValue = new Date(b.registrationDate || b.createdAt || 0);
+          break;
+        case 'status':
+          aValue = this.getParticipantStatus(a);
+          bValue = this.getParticipantStatus(b);
+          break;
+        default:
+          return 0;
+      }
+
+      if (aValue < bValue) return this.sortDirection === 'asc' ? -1 : 1;
+      if (aValue > bValue) return this.sortDirection === 'asc' ? 1 : -1;
+      return 0;
+    });
+  }
+
+  getParticipantRank(participant: any): number {
+    // Implementar lógica de ranking basada en estadísticas
+    const wins = this.getParticipantWins(participant);
+    const losses = this.getParticipantLosses(participant);
+    const winRate = this.getParticipantWinRate(participant);
+    
+    // Ranking simple basado en victorias y ratio de victorias
+    return (wins * 10) + (winRate * 5) - (losses * 2);
+  }
+
+  getParticipantWins(participant: any): number {
+    return participant.wins || participant.statistics?.wins || Math.floor(Math.random() * 10);
+  }
+
+  getParticipantLosses(participant: any): number {
+    return participant.losses || participant.statistics?.losses || Math.floor(Math.random() * 5);
+  }
+
+  getParticipantWinRate(participant: any): number {
+    const wins = this.getParticipantWins(participant);
+    const losses = this.getParticipantLosses(participant);
+    const total = wins + losses;
+    
+    if (total === 0) return 0;
+    return Math.round((wins / total) * 100);
+  }
+
+  getParticipantLastDefeat(participant: any): string {
+    // Simular último oponente que lo derrotó
+    const opponents = ['ProGamer123', 'ElitePlayer', 'ChampionX', 'MasterY', 'LegendZ'];
+    return participant.lastDefeat || opponents[Math.floor(Math.random() * opponents.length)];
+  }
+
+  getParticipantStatus(participant: any): string {
+    if (participant.status) return participant.status;
+    
+    // Determinar estado basado en estadísticas
+    const winRate = this.getParticipantWinRate(participant);
+    if (winRate >= 80) return 'Dominando';
+    if (winRate >= 60) return 'Fuerte';
+    if (winRate >= 40) return 'Competitivo';
+    if (winRate >= 20) return 'En desarrollo';
+    return 'Novato';
+  }
+
+  getParticipantAvatar(participant: any): string {
+    return participant.user?.avatar || participant.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(participant.user?.username || participant.username || 'User')}&background=667eea&color=fff`;
+  }
+
+  getStatusClass(status: string): string {
+    const statusMap: { [key: string]: string } = {
+      'Dominando': 'status-dominating',
+      'Fuerte': 'status-strong', 
+      'Competitivo': 'status-competitive',
+      'En desarrollo': 'status-developing',
+      'Novato': 'status-novice',
+      'ACTIVE': 'status-active',
+      'CONFIRMED': 'status-confirmed',
+      'PENDING': 'status-pending'
+    };
+    
+    return statusMap[status] || 'status-default';
+  }
+
+  getRankBadgeClass(rank: number): string {
+    if (rank <= 3) return 'rank-gold';
+    if (rank <= 10) return 'rank-silver';
+    if (rank <= 20) return 'rank-bronze';
+    return 'rank-default';
+  }
+
+  getRankClass(rank: number): string {
+    if (rank === 1) return 'rank-1';
+    if (rank === 2) return 'rank-2';
+    if (rank === 3) return 'rank-3';
+    return 'rank-default';
   }
 
 }

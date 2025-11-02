@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -536,6 +536,9 @@ import { ApiService } from '../../services/api.service';
   `]
 })
 export class TournamentFormComponent implements OnInit {
+  @Output() backToList = new EventEmitter<void>();
+  @Output() tournamentCreated = new EventEmitter<void>();
+  
   tournament: any = {
     name: '',
     description: '',
@@ -673,7 +676,7 @@ export class TournamentFormComponent implements OnInit {
     request.subscribe({
       next: (response) => {
         console.log('Tournament saved:', response);
-        this.router.navigate(['/tournaments']);
+        this.tournamentCreated.emit();
       },
       error: (error) => {
         console.error('Error saving tournament:', error);
@@ -684,6 +687,6 @@ export class TournamentFormComponent implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['/tournaments']);
+    this.backToList.emit();
   }
 }

@@ -1177,12 +1177,36 @@ import { ThemeService } from '../../services/theme.service';
 
     .tournaments-grid {
       display: grid;
-      grid-template-columns: 1fr;
-      gap: 0.75rem;
-      margin-bottom: 1.5rem;
-      padding: 0 0.25rem;
+      grid-template-columns:  repeat(auto-fill, minmax(380px, 1fr));
+      gap: 2rem;
+      margin-top: 1rem;
     }
 
+    
+    .tournaments-grid.list-view {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .tournaments-grid.list-view .event-card-modern {
+      display: grid;
+      grid-template-columns: 300px 1fr auto;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .tournaments-grid.list-view .card-header {
+      height: 200px;
+    }
+
+    .tournaments-grid.list-view .card-body {
+      padding: 0;
+    }
+
+    .tournaments-grid.list-view .card-footer {
+      padding: 0;
+      justify-self: end;
+    }
     /* Tailwind CSS Breakpoints */
     /* sm: 640px */
     @media (min-width: 640px) {
@@ -1230,6 +1254,7 @@ import { ThemeService } from '../../services/theme.service';
 
     .tournaments-grid.list-view {
       grid-template-columns: 1fr;
+      gap: 1rem;
     }
 
     .tournament-card-modern {
@@ -1284,13 +1309,13 @@ import { ThemeService } from '../../services/theme.service';
     /* ===== CARD HEADER ===== */
     .card-header {
       position: relative;
-      height: 160px;
+      height: 200px;
       overflow: hidden;
     }
 
     @media (min-width: 640px) {
       .card-header {
-        height: 180px;
+        height: 200px;
       }
     }
 
@@ -2361,6 +2386,7 @@ import { ThemeService } from '../../services/theme.service';
 })
 export class TournamentsComponent implements OnInit {
   @Output() viewTournamentDetails = new EventEmitter<string>();
+  @Output() createTournamentEvent = new EventEmitter<void>();
   
   tournaments: any[] = [];
   filteredTournaments: any[] = [];
@@ -2530,7 +2556,7 @@ export class TournamentsComponent implements OnInit {
   }
 
   createTournament() {
-    this.router.navigate(['/tournaments/create']);
+    this.createTournamentEvent.emit();
   }
 
   canJoinTournament(tournament: any): boolean {

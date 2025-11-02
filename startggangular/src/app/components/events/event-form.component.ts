@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -374,6 +374,9 @@ import { ApiService } from '../../services/api.service';
 })
 
 export class EventFormComponent implements OnInit {
+  @Output() backToList = new EventEmitter<void>();
+  @Output() eventCreated = new EventEmitter<void>();
+  
   event: any = {
     name: '',
     slug: '',
@@ -509,7 +512,7 @@ export class EventFormComponent implements OnInit {
     request.subscribe({
       next: (response) => {
         console.log('Event saved successfully:', response);
-        this.router.navigate(['/events']);
+        this.eventCreated.emit();
       },
       error: (error: any) => {
         console.error('Error saving event:', error);
@@ -519,6 +522,6 @@ export class EventFormComponent implements OnInit {
   }
 
   goBack() {
-    this.router.navigate(['/events']);
+    this.backToList.emit();
   }
 }

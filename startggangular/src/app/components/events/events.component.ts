@@ -1591,6 +1591,7 @@ interface Event {
 })
 export class EventsComponent implements OnInit {
   @Output() viewEventDetails = new EventEmitter<string>();
+  @Output() createEventEvent = new EventEmitter<void>();
   
   // Signals for reactive state management
   events = signal<Event[]>([]);
@@ -1803,7 +1804,7 @@ export class EventsComponent implements OnInit {
   }
 
   createEvent() {
-    this.router.navigate(['/events/create']);
+    this.createEventEvent.emit();
   }
 
   viewEvent(id: string) {

@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core';
+import { Component, signal, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TournamentsComponent } from '../tournaments/tournaments.component';
 import { TournamentDetailComponent } from '../tournaments/tournament-detail.component';
@@ -11,16 +11,15 @@ import { TournamentDetailComponent } from '../tournaments/tournament-detail.comp
     <div class="dashboard-tournaments-wrapper">
       <!-- Vista de lista de torneos -->
       <div *ngIf="!showTournamentDetail()">
-        <app-tournaments (viewTournamentDetails)="onViewTournamentDetails($event)"></app-tournaments>
+        <app-tournaments 
+          (viewTournamentDetails)="onViewTournamentDetails($event)"
+          (createTournamentEvent)="onCreateTournament()">
+        </app-tournaments>
       </div>
       
       <!-- Vista de detalles de torneo -->
       <div *ngIf="showTournamentDetail() && selectedTournamentId()">
-        <div class="tournament-detail-header">
-          <button (click)="backToTournaments()" class="btn btn-outline">
-            ← Volver a Torneos
-          </button>
-        </div>
+       
         <app-tournament-detail [tournamentId]="selectedTournamentId() || undefined"></app-tournament-detail>
       </div>
     </div>
@@ -87,12 +86,18 @@ import { TournamentDetailComponent } from '../tournaments/tournament-detail.comp
   `]
 })
 export class DashboardTournamentsComponent {
+  @Output() createTournamentRequest = new EventEmitter<void>();
+  
   selectedTournamentId = signal<string | null>(null);
   showTournamentDetail = signal<boolean>(false);
 
   onViewTournamentDetails(tournamentId: string) {
     this.selectedTournamentId.set(tournamentId);
     this.showTournamentDetail.set(true);
+  }
+
+  onCreateTournament() {
+    this.createTournamentRequest.emit();
   }
 
   backToTournaments() {

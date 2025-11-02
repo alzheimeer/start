@@ -1,4 +1,4 @@
-import { Component, signal, OnInit, OnDestroy } from '@angular/core';
+import { Component, signal, OnInit, OnDestroy, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -13,16 +13,12 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
   template: `
     <div class="dashboard-events-wrapper">
       <div *ngIf="!showEventDetail() && !showBracketView() && !showTournamentBracket(); else detailView">
-        <app-events (viewEventDetails)="onViewEventDetails($event)"></app-events>
+        <app-events (viewEventDetails)="onViewEventDetails($event)" (createEventEvent)="onCreateEvent()"></app-events>
       </div>
       
       <ng-template #detailView>
         <div *ngIf="showEventDetail() && !showBracketView() && !showTournamentBracket(); else bracketView" class="event-detail-wrapper">
-          <div class="detail-header">
-            <button (click)="backToEvents()" class="btn btn-outline">
-              ← Volver a Eventos
-            </button>
-          </div>
+          
           <app-event-detail 
             [eventId]="selectedEventId() || undefined"
             (viewBracketDetails)="onViewBracketDetails($event)">
@@ -31,11 +27,7 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
         
         <ng-template #bracketView>
           <div *ngIf="showBracketView() && !showTournamentBracket(); else tournamentBracketView" class="bracket-detail-wrapper">
-            <div class="detail-header">
-              <button (click)="backFromBracket()" class="btn btn-outline">
-                ← Volver a Detalles del Evento
-              </button>
-            </div>
+            
             <app-bracket-viewer 
               [eventId]="selectedBracketEventId() || undefined"
               type="event"
@@ -45,11 +37,7 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
           
           <ng-template #tournamentBracketView>
             <div class="bracket-detail-wrapper">
-              <div class="detail-header">
-                <button (click)="backToEvents()" class="btn btn-outline">
-                  ← Volver a Eventos
-                </button>
-              </div>
+              
               <app-bracket-viewer 
                 [tournamentId]="selectedTournamentId() || undefined"
                 type="tournament"
@@ -128,6 +116,8 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
   `]
 })
 export class DashboardEventsComponent implements OnInit, OnDestroy {
+  @Output() createEventEvent = new EventEmitter<void>();
+  
   selectedEventId = signal<string | null>(null);
   showEventDetail = signal<boolean>(false);
   selectedBracketEventId = signal<string | null>(null);
@@ -219,5 +209,9 @@ export class DashboardEventsComponent implements OnInit, OnDestroy {
         queryParams: { eventId: currentEventId }
       });
     }
+  }
+
+  onCreateEvent() {
+    this.createEventEvent.emit();
   }
 }

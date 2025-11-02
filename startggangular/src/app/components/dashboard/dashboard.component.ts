@@ -6,11 +6,15 @@ import { TournamentService, Tournament } from '../../services/tournament.service
 import { Subscription } from 'rxjs';
 import { DashboardAuthModalComponent } from './dashboard-auth-modal.component';
 import { ThemeToggleComponent } from '../shared/theme-toggle.component';
+import { TournamentFormComponent } from '../tournaments/tournament-form.component';
+import { DashboardTournamentsComponent } from './dashboard-tournaments.component';
+import { DashboardEventsComponent } from './dashboard-events.component';
+import { EventFormComponent } from '../events/event-form.component';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, RouterOutlet, DashboardAuthModalComponent, ThemeToggleComponent],
+  imports: [CommonModule, RouterOutlet, DashboardAuthModalComponent, ThemeToggleComponent, TournamentFormComponent, DashboardTournamentsComponent, DashboardEventsComponent, EventFormComponent],
   template: `
     <div class="min-h-screen flex relative" style="background-color: var(--primary-bg);">
       
@@ -337,8 +341,41 @@ import { ThemeToggleComponent } from '../shared/theme-toggle.component';
             </div>
           </div>
           
+          <!-- Tournament Form View -->
+          <div *ngIf="showTournamentForm() && currentUser()">
+            <app-tournament-form 
+              (backToList)="backToTournamentsList()"
+              (tournamentCreated)="backToTournamentsList()">
+            </app-tournament-form>
+          </div>
+          
+          <!-- Event Form View -->
+          <div *ngIf="showEventForm() && currentUser()">
+            <app-event-form 
+              (backToList)="backToEventsList()"
+              (eventCreated)="backToEventsList()">
+            </app-event-form>
+          </div>
+          
           <!-- Router Outlet for authenticated content -->
-          <router-outlet *ngIf="currentUser() || currentView !== 'dashboard'"></router-outlet>
+          <div *ngIf="!showTournamentForm() && !showEventForm()">
+            <!-- Tournaments View -->
+            <div *ngIf="currentView === 'tournaments' && currentUser()">
+              <app-dashboard-tournaments 
+                (createTournamentRequest)="showCreateTournamentForm()">
+              </app-dashboard-tournaments>
+            </div>
+            
+            <!-- Events View -->
+            <div *ngIf="currentView === 'events' && currentUser()">
+              <app-dashboard-events 
+                (createEventEvent)="showCreateEventForm()">
+              </app-dashboard-events>
+            </div>
+            
+            <!-- Other Views -->
+            <router-outlet *ngIf="currentView !== 'tournaments' && currentView !== 'events' && (currentUser() || currentView !== 'dashboard')"></router-outlet>
+          </div>
         </main>
       </div>
       
@@ -438,6 +475,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
   // Event detail view
   selectedEventId = signal<string | null>(null);
   showEventDetail = signal<boolean>(false);
+  
+  // Tournament form view
+  showTournamentForm = signal<boolean>(false);
+  
+  // Event form view
+  showEventForm = signal<boolean>(false);
   
   private userSubscription?: Subscription;
   private tournamentsSubscription?: Subscription;
@@ -561,7 +604,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.router.navigate(['/tournaments']);
         break;
       case 'events':
-        this.router.navigate(['/events']);
+        this.currentView = 'events';
+        this.hideCreateTournamentForm();
+        this.hideCreateEventForm();
         break;
       case 'brackets':
         this.router.navigate(['/brackets']);
@@ -720,5 +765,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   backToEvents() {
     this.hideEventDetails();
+  }
+
+  // Tournament form methods
+  showCreateTournamentForm() {
+    this.showTournamentForm.set(true);
+  }
+
+  hideCreateTournamentForm() {
+    this.showTournamentForm.set(false);
+  }
+
+  backToTournamentsList() {
+    this.hideCreateTournamentForm();
+  }
+
+  // Event form methods
+  showCreateEventForm() {
+    this.showEventForm.set(true);
+  }
+
+  hideCreateEventForm() {
+    this.showEventForm.set(false);
+  }
+
+  backToEventsList() {
+    this.hideCreateEventForm();
   }
 }

@@ -102,6 +102,10 @@ export class ApiService {
     return this.http.delete<any>(`${this.baseUrl}/events/${id}/unattend`, { headers: this.getHeaders() });
   }
 
+  getEventAttendees(id: string) {
+    return this.http.get<any[]>(`${this.baseUrl}/events/${id}/attendees`, { headers: this.getHeaders() });
+  }
+
   getEventsByTournament(tournamentId: string) {
     return this.http.get<any[]>(`${this.baseUrl}/events/tournament/${tournamentId}`, { headers: this.getHeaders() });
   }
