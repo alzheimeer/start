@@ -1233,13 +1233,13 @@ import { ThemeService } from '../../services/theme.service';
     }
 
     .tournament-card-modern {
-      background: var(--surface-color);
+      background: white;
       border-radius: 16px;
       overflow: hidden;
-      border: 1px solid var(--border-color);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      transition: all 0.3s ease;
+      border: 1px solid #f1f5f9;
       position: relative;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
       cursor: pointer;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
@@ -1254,15 +1254,14 @@ import { ThemeService } from '../../services/theme.service';
     }
 
     .tournament-card-modern:hover {
-      transform: translateY(-4px) scale(1.01);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
-      border-color: var(--primary-color);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+      border-color: #e2e8f0;
     }
 
     .tournament-card-modern:active {
       transform: translateY(-2px) scale(0.99);
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-      border-color: var(--accent-color);
     }
 
     @media (min-width: 768px) {
@@ -1278,8 +1277,8 @@ import { ThemeService } from '../../services/theme.service';
     }
 
     .tournament-card-modern.joining {
+      transform: scale(0.98);
       opacity: 0.7;
-      pointer-events: none;
     }
 
     /* ===== CARD HEADER ===== */
@@ -1309,7 +1308,14 @@ import { ThemeService } from '../../services/theme.service';
       bottom: 0;
       background-size: cover;
       background-position: center;
-      background-color: var(--primary-color);
+      background-repeat: no-repeat;
+      filter: brightness(0.8);
+      transition: all 0.3s ease;
+    }
+
+    .tournament-card-modern:hover .game-background {
+      transform: scale(1.05);
+      filter: brightness(0.9);
     }
 
     .card-overlay {
@@ -1318,7 +1324,12 @@ import { ThemeService } from '../../services/theme.service';
       left: 0;
       right: 0;
       bottom: 0;
-      background: linear-gradient(135deg, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0.3) 100%);
+      background: linear-gradient(
+        135deg,
+        rgba(99, 102, 241, 0.8) 0%,
+        rgba(139, 92, 246, 0.6) 50%,
+        rgba(236, 72, 153, 0.8) 100%
+      );
     }
 
     .card-top {
@@ -1343,27 +1354,26 @@ import { ThemeService } from '../../services/theme.service';
     .status-badge-modern {
       display: flex;
       align-items: center;
-      gap: 0.375rem;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
       background: rgba(255, 255, 255, 0.95);
-      backdrop-filter: blur(15px);
-      padding: 0.5rem 0.875rem;
+      backdrop-filter: blur(10px);
       border-radius: 20px;
       font-size: 0.75rem;
-      font-weight: 700;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.3px;
+      letter-spacing: 0.5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
 
     @media (min-width: 768px) {
       .status-badge-modern {
         gap: 0.5rem;
-        padding: 0.75rem 1.25rem;
-        border-radius: 30px;
+        padding: 0.75rem 1rem;
+        border-radius: 25px;
         font-size: 0.875rem;
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-        letter-spacing: 0.5px;
+        font-weight: 700;
+        letter-spacing: 0.3px;
       }
     }
 
@@ -2311,6 +2321,41 @@ import { ThemeService } from '../../services/theme.service';
       .tournament-game {
         font-size: 0.8rem;
       }
+    }
+
+    /* ===== DARK THEME ===== */
+    .dark .tournament-card-modern {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    .dark .tournament-card-modern:hover {
+      border-color: #475569;
+    }
+
+    .dark .card-footer {
+      border-color: #334155;
+    }
+
+    .dark .metric-item {
+      background: #0f172a;
+    }
+
+    .dark .metric-item:hover {
+      background: #1e293b;
+    }
+
+    .dark .progress-bar {
+      background: #334155;
+    }
+
+    .dark .tag {
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .dark .tag:hover {
+      background: #475569;
     }
   `]
 })
