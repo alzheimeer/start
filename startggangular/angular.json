@@ -62,9 +62,7 @@
               },
               "sourceMap": false,
               "extractLicenses": true,
-              "namedChunks": false,
-              "aot": true,
-              "buildOptimizer": true
+              "namedChunks": false
             },
             "development": {
               "optimization": false,
