@@ -73,6 +73,10 @@ export class ApiService {
     return this.http.post<any>(`${this.baseUrl}/tournaments/${id}/start`, {}, { headers: this.getHeaders() });
   }
 
+  endTournament(id: string) {
+    return this.http.post<any>(`${this.baseUrl}/tournaments/${id}/end`, {}, { headers: this.getHeaders() });
+  }
+
   // Event endpoints
   getEvents() {
     return this.http.get<any>(`${this.baseUrl}/events`, { headers: this.getHeaders() });

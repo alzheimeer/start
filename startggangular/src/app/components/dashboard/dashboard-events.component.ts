@@ -12,41 +12,36 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
   imports: [CommonModule, EventsComponent, EventDetailComponent, BracketViewerComponent],
   template: `
     <div class="dashboard-events-wrapper">
-      <div *ngIf="!showEventDetail() && !showBracketView() && !showTournamentBracket(); else detailView">
+      @if (!showEventDetail() && !showBracketView() && !showTournamentBracket()) {
         <app-events (viewEventDetails)="onViewEventDetails($event)" (createEventEvent)="onCreateEvent()"></app-events>
-      </div>
-      
-      <ng-template #detailView>
-        <div *ngIf="showEventDetail() && !showBracketView() && !showTournamentBracket(); else bracketView" class="event-detail-wrapper">
-          
-          <app-event-detail 
-            [eventId]="selectedEventId() || undefined"
-            (viewBracketDetails)="onViewBracketDetails($event)">
-          </app-event-detail>
-        </div>
-        
-        <ng-template #bracketView>
-          <div *ngIf="showBracketView() && !showTournamentBracket(); else tournamentBracketView" class="bracket-detail-wrapper">
-            
-            <app-bracket-viewer 
-              [eventId]="selectedBracketEventId() || undefined"
-              type="event"
-              [interactive]="true">
-            </app-bracket-viewer>
+      } @else {
+        @if (showEventDetail() && !showBracketView() && !showTournamentBracket()) {
+          <div class="event-detail-wrapper">
+            <app-event-detail 
+              [eventId]="selectedEventId() || undefined"
+              (viewBracketDetails)="onViewBracketDetails($event)">
+            </app-event-detail>
           </div>
-          
-          <ng-template #tournamentBracketView>
+        } @else {
+          @if (showBracketView() && !showTournamentBracket()) {
             <div class="bracket-detail-wrapper">
-              
+              <app-bracket-viewer 
+                [eventId]="selectedBracketEventId() || undefined"
+                type="event"
+                [interactive]="true">
+              </app-bracket-viewer>
+            </div>
+          } @else {
+            <div class="bracket-detail-wrapper">
               <app-bracket-viewer 
                 [tournamentId]="selectedTournamentId() || undefined"
                 type="tournament"
                 [interactive]="true">
               </app-bracket-viewer>
             </div>
-          </ng-template>
-        </ng-template>
-      </ng-template>
+          }
+        }
+      }
     </div>
   `,
   styles: [`
@@ -112,6 +107,13 @@ import { BracketViewerComponent } from '../bracket-viewer/bracket-viewer';
     .btn-outline:hover {
       background: #f9fafb;
       color: #374151;
+    }
+
+    .bracket-detail-wrapper {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 600px;
     }
   `]
 })

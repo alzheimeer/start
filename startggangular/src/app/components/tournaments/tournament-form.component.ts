@@ -94,136 +94,142 @@ import { ApiService } from '../../services/api.service';
             </div>
             
             <!-- Campos específicos para torneo sencillo -->
-            <div *ngIf="tournament.tournamentType === 'simple'" class="simple-tournament-fields">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="game">Juego *</label>
-                  <select
-                    id="game"
-                    name="game"
-                    [(ngModel)]="tournament.game"
-                    required
-                    class="form-control"
-                  >
-                    <option value="">Selecciona un juego</option>
-                    <option value="Street Fighter 6">Street Fighter 6</option>
-                    <option value="Tekken 8">Tekken 8</option>
-                    <option value="Mortal Kombat 1">Mortal Kombat 1</option>
-                    <option value="Guilty Gear Strive">Guilty Gear Strive</option>
-                    <option value="King of Fighters XV">King of Fighters XV</option>
-                    <option value="Dragon Ball FighterZ">Dragon Ball FighterZ</option>
-                  </select>
+            @if (tournament.tournamentType === 'simple') {
+              <div class="simple-tournament-fields">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="game">Juego *</label>
+                    <select
+                      id="game"
+                      name="game"
+                      [(ngModel)]="tournament.game"
+                      required
+                      class="form-control"
+                    >
+                      <option value="">Selecciona un juego</option>
+                      <option value="Street Fighter 6">Street Fighter 6</option>
+                      <option value="Tekken 8">Tekken 8</option>
+                      <option value="Mortal Kombat 1">Mortal Kombat 1</option>
+                      <option value="Guilty Gear Strive">Guilty Gear Strive</option>
+                      <option value="King of Fighters XV">King of Fighters XV</option>
+                      <option value="Dragon Ball FighterZ">Dragon Ball FighterZ</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label for="format">Formato *</label>
+                    <select
+                      id="format"
+                      name="format"
+                      [(ngModel)]="tournament.format"
+                      required
+                      class="form-control"
+                    >
+                      <option value="">Selecciona formato</option>
+                      <option value="SINGLE_ELIMINATION">Eliminación Simple</option>
+                      <option value="DOUBLE_ELIMINATION">Eliminación Doble</option>
+                      <option value="ROUND_ROBIN">Round Robin</option>
+                      <option value="SWISS">Sistema Suizo</option>
+                      <option value="POOLS">Pools</option>
+                    </select>
+                  </div>
                 </div>
                 
-                <div class="form-group">
-                  <label for="format">Formato *</label>
-                  <select
-                    id="format"
-                    name="format"
-                    [(ngModel)]="tournament.format"
-                    required
-                    class="form-control"
-                  >
-                    <option value="">Selecciona formato</option>
-                    <option value="SINGLE_ELIMINATION">Eliminación Simple</option>
-                    <option value="DOUBLE_ELIMINATION">Eliminación Doble</option>
-                    <option value="ROUND_ROBIN">Round Robin</option>
-                    <option value="SWISS">Sistema Suizo</option>
-                    <option value="POOLS">Pools</option>
-                  </select>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="type">Tipo *</label>
+                    <select
+                      id="type"
+                      name="type"
+                      [(ngModel)]="tournament.type"
+                      required
+                      class="form-control"
+                    >
+                      <option value="">Selecciona tipo</option>
+                      <option value="SINGLES">Individuales</option>
+                      <option value="DOUBLES">Dobles</option>
+                      <option value="TEAMS">Equipos</option>
+                      <option value="CREW_BATTLE">Batalla de Crews</option>
+                    </select>
+                  </div>
+                  
+                  <div class="form-group">
+                    <label for="maxParticipants">Máximo Participantes *</label>
+                    <select
+                      id="maxParticipants"
+                      name="maxParticipants"
+                      [(ngModel)]="tournament.maxParticipants"
+                      required
+                      class="form-control"
+                    >
+                      <option [ngValue]="null">Selecciona</option>
+                      <option [ngValue]="8">8 participantes</option>
+                      <option [ngValue]="16">16 participantes</option>
+                      <option [ngValue]="32">32 participantes</option>
+                      <option [ngValue]="64">64 participantes</option>
+                      <option [ngValue]="128">128 participantes</option>
+                    </select>
+                  </div>
                 </div>
               </div>
-              
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="type">Tipo *</label>
-                  <select
-                    id="type"
-                    name="type"
-                    [(ngModel)]="tournament.type"
-                    required
-                    class="form-control"
-                  >
-                    <option value="">Selecciona tipo</option>
-                    <option value="SINGLES">Individuales</option>
-                    <option value="DOUBLES">Dobles</option>
-                    <option value="TEAMS">Equipos</option>
-                    <option value="CREW_BATTLE">Batalla de Crews</option>
-                  </select>
-                </div>
-                
-                <div class="form-group">
-                  <label for="maxParticipants">Máximo Participantes *</label>
-                  <select
-                    id="maxParticipants"
-                    name="maxParticipants"
-                    [(ngModel)]="tournament.maxParticipants"
-                    required
-                    class="form-control"
-                  >
-                    <option [ngValue]="null">Selecciona</option>
-                    <option [ngValue]="8">8 participantes</option>
-                    <option [ngValue]="16">16 participantes</option>
-                    <option [ngValue]="32">32 participantes</option>
-                    <option [ngValue]="64">64 participantes</option>
-                    <option [ngValue]="128">128 participantes</option>
-                  </select>
-                </div>
-              </div>
-            </div>
+            }
             
             <!-- Campos de fecha para torneo sencillo -->
-            <div *ngIf="tournament.tournamentType === 'simple'" class="form-row">
-              <div class="form-group">
-                <label for="startDate">Fecha de Inicio *</label>
-                <input
-                  type="datetime-local"
-                  id="startDate"
-                  name="startDate"
-                  [(ngModel)]="tournament.startDate"
-                  required
-                  class="form-control"
-                >
+            @if (tournament.tournamentType === 'simple') {
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="startDate">Fecha de Inicio *</label>
+                  <input
+                    type="datetime-local"
+                    id="startDate"
+                    name="startDate"
+                    [(ngModel)]="tournament.startDate"
+                    required
+                    class="form-control"
+                  >
+                </div>
+                
+                <div class="form-group">
+                  <label for="registrationEnd">Fecha Límite de Registro</label>
+                  <input
+                    type="datetime-local"
+                    id="registrationEnd"
+                    name="registrationEnd"
+                    [(ngModel)]="tournament.registrationEnd"
+                    class="form-control"
+                  >
+                </div>
               </div>
-              
-              <div class="form-group">
-                <label for="registrationEnd">Fecha Límite de Registro</label>
-                <input
-                  type="datetime-local"
-                  id="registrationEnd"
-                  name="registrationEnd"
-                  [(ngModel)]="tournament.registrationEnd"
-                  class="form-control"
-                >
-              </div>
-            </div>
+            }
             
             <!-- Campos de fecha para torneo con eventos -->
-            <div *ngIf="tournament.tournamentType === 'complex'" class="form-row">
-              <div class="form-group">
-                <label for="startDate">Fecha de Inicio *</label>
-                <input
-                  type="datetime-local"
-                  id="startDate"
-                  name="startDate"
-                  [(ngModel)]="tournament.startDate"
-                  required
-                  class="form-control"
-                >
+            @if (tournament.tournamentType === 'complex') {
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="startDate">Fecha de Inicio *</label>
+                  <input
+                    type="datetime-local"
+                    id="startDate"
+                    name="startDate"
+                    [(ngModel)]="tournament.startDate"
+                    required
+                    class="form-control"
+                  >
+                </div>
+                
+                <div class="form-group">
+                  <label for="endDate">Fecha de Finalización *</label>
+                  <input
+                    type="datetime-local"
+                    id="endDate"
+                    name="endDate"
+                    [(ngModel)]="tournament.endDate"
+                    required
+                    class="form-control"
+                  >
+                </div>
               </div>
-              
-              <div class="form-group">
-                <label for="endDate">Fecha de Finalización *</label>
-                <input
-                  type="datetime-local"
-                  id="endDate"
-                  name="endDate"
-                  [(ngModel)]="tournament.endDate"
-                  required
-                  class="form-control"
-                >
-              </div>
-            </div>
+            }
             
             <div class="form-group">
               <label for="entryFee">Cuota de Entrada</label>
@@ -248,7 +254,11 @@ import { ApiService } from '../../services/api.service';
                 class="btn btn-primary"
                 [disabled]="!isFormValid() || isSubmitting"
               >
-                {{ isSubmitting ? 'Guardando...' : (isEditMode ? 'Actualizar' : 'Crear') }} Torneo
+                @if (isSubmitting) {
+                  Guardando...
+                } @else {
+                  {{ isEditMode ? 'Actualizar' : 'Crear' }} Torneo
+                }
               </button>
             </div>
           </form>

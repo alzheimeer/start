@@ -10,18 +10,29 @@ import { TournamentDetailComponent } from '../tournaments/tournament-detail.comp
   template: `
     <div class="dashboard-tournaments-wrapper">
       <!-- Vista de lista de torneos -->
-      <div *ngIf="!showTournamentDetail()">
+      @if (!showTournamentDetail()) {
         <app-tournaments 
           (viewTournamentDetails)="onViewTournamentDetails($event)"
           (createTournamentEvent)="onCreateTournament()">
         </app-tournaments>
-      </div>
+      }
       
       <!-- Vista de detalles de torneo -->
-      <div *ngIf="showTournamentDetail() && selectedTournamentId()">
-       
-        <app-tournament-detail [tournamentId]="selectedTournamentId() || undefined"></app-tournament-detail>
-      </div>
+      @if (showTournamentDetail() && selectedTournamentId()) {
+        <div class="tournament-detail-container">
+          <div class="tournament-detail-header">
+            <button 
+              (click)="backToTournaments()" 
+              class="btn btn-outline">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+              </svg>
+              Volver a Torneos
+            </button>
+          </div>
+          <app-tournament-detail [tournamentId]="selectedTournamentId() || undefined"></app-tournament-detail>
+        </div>
+      }
     </div>
   `,
   styles: [`
@@ -30,10 +41,16 @@ import { TournamentDetailComponent } from '../tournaments/tournament-detail.comp
       margin: 0;
     }
     
+    .tournament-detail-container {
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    
     .tournament-detail-header {
-      padding: 20px 0;
+      padding: 20px;
       border-bottom: 1px solid #e5e7eb;
-      margin-bottom: 20px;
+      background: #f9fafb;
     }
     
     .btn {
@@ -47,6 +64,7 @@ import { TournamentDetailComponent } from '../tournaments/tournament-detail.comp
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      border: none;
     }
     
     .btn-outline {

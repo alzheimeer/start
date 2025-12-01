@@ -45,6 +45,10 @@ export class AuthService {
     return !!localStorage.getItem('token');
   }
 
+  isAuthenticated(): boolean {
+    return this.isLoggedIn();
+  }
+
   getCurrentUser(): any {
     return this.currentUserSubject.value;
   }

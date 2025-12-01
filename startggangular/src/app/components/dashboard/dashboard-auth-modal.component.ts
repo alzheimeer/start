@@ -40,107 +40,121 @@ import { Router } from '@angular/router';
           </div>
 
           <!-- Login Form -->
-          <form *ngIf="isLoginMode()" (ngSubmit)="onLogin()" class="space-y-4">
-            <div>
-              <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-1">
-                Email o Usuario
-              </label>
-              <input
-                id="loginEmail"
-                type="text"
-                [(ngModel)]="loginForm.emailOrUsername"
-                name="emailOrUsername"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                placeholder="Ingresa tu email o usuario">
-            </div>
-            <div>
-              <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-1">
-                Contraseña
-              </label>
-              <input
-                id="loginPassword"
-                type="password"
-                [(ngModel)]="loginForm.password"
-                name="password"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                placeholder="Ingresa tu contraseña">
-            </div>
-            <button
-              type="submit"
-              [disabled]="isLoading()"
-              class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
-              <span *ngIf="!isLoading()">Iniciar Sesión</span>
-              <span *ngIf="isLoading()" class="flex items-center justify-center">
-                <i class="fas fa-spinner fa-spin mr-2"></i>
-                Iniciando...
-              </span>
-            </button>
-          </form>
+          @if (isLoginMode()) {
+            <form (ngSubmit)="onLogin()" class="space-y-4">
+              <div>
+                <label for="loginEmail" class="block text-sm font-medium text-gray-700 mb-1">
+                  Email o Usuario
+                </label>
+                <input
+                  id="loginEmail"
+                  type="text"
+                  [(ngModel)]="loginForm.emailOrUsername"
+                  name="emailOrUsername"
+                  required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Ingresa tu email o usuario">
+              </div>
+              <div>
+                <label for="loginPassword" class="block text-sm font-medium text-gray-700 mb-1">
+                  Contraseña
+                </label>
+                <input
+                  id="loginPassword"
+                  type="password"
+                  [(ngModel)]="loginForm.password"
+                  name="password"
+                  required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Ingresa tu contraseña">
+              </div>
+              <button
+                type="submit"
+                [disabled]="isLoading()"
+                class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+                @if (!isLoading()) {
+                  <span>Iniciar Sesión</span>
+                } @else {
+                  <span class="flex items-center justify-center">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Iniciando...
+                  </span>
+                }
+              </button>
+            </form>
+          }
 
           <!-- Register Form -->
-          <form *ngIf="!isLoginMode()" (ngSubmit)="onRegister()" class="space-y-4">
-            <div>
-              <label for="registerUsername" class="block text-sm font-medium text-gray-700 mb-1">
-                Usuario
-              </label>
-              <input
-                id="registerUsername"
-                type="text"
-                [(ngModel)]="registerForm.username"
-                name="username"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                placeholder="Elige un nombre de usuario">
-            </div>
-            <div>
-              <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-1">
-                Email
-              </label>
-              <input
-                id="registerEmail"
-                type="email"
-                [(ngModel)]="registerForm.email"
-                name="email"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                placeholder="Ingresa tu email">
-            </div>
-            <div>
-              <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-1">
-                Contraseña
-              </label>
-              <input
-                id="registerPassword"
-                type="password"
-                [(ngModel)]="registerForm.password"
-                name="password"
-                required
-                class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                placeholder="Crea una contraseña">
-            </div>
-            <button
-              type="submit"
-              [disabled]="isLoading()"
-              class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
-              <span *ngIf="!isLoading()">Crear Cuenta</span>
-              <span *ngIf="isLoading()" class="flex items-center justify-center">
-                <i class="fas fa-spinner fa-spin mr-2"></i>
-                Creando...
-              </span>
-            </button>
-          </form>
+          @if (!isLoginMode()) {
+            <form (ngSubmit)="onRegister()" class="space-y-4">
+              <div>
+                <label for="registerUsername" class="block text-sm font-medium text-gray-700 mb-1">
+                  Usuario
+                </label>
+                <input
+                  id="registerUsername"
+                  type="text"
+                  [(ngModel)]="registerForm.username"
+                  name="username"
+                  required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Elige un nombre de usuario">
+              </div>
+              <div>
+                <label for="registerEmail" class="block text-sm font-medium text-gray-700 mb-1">
+                  Email
+                </label>
+                <input
+                  id="registerEmail"
+                  type="email"
+                  [(ngModel)]="registerForm.email"
+                  name="email"
+                  required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Ingresa tu email">
+              </div>
+              <div>
+                <label for="registerPassword" class="block text-sm font-medium text-gray-700 mb-1">
+                  Contraseña
+                </label>
+                <input
+                  id="registerPassword"
+                  type="password"
+                  [(ngModel)]="registerForm.password"
+                  name="password"
+                  required
+                  class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                  placeholder="Crea una contraseña">
+              </div>
+              <button
+                type="submit"
+                [disabled]="isLoading()"
+                class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors duration-200">
+                @if (!isLoading()) {
+                  <span>Crear Cuenta</span>
+                } @else {
+                  <span class="flex items-center justify-center">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>
+                    Creando...
+                  </span>
+                }
+              </button>
+            </form>
+          }
 
           <!-- Error Message -->
-          <div *ngIf="errorMessage()" class="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
-            <p class="text-sm text-red-600">{{ errorMessage() }}</p>
-          </div>
+          @if (errorMessage()) {
+            <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-md">
+              <p class="text-sm text-red-600">{{ errorMessage() }}</p>
+            </div>
+          }
 
           <!-- Success Message -->
-          <div *ngIf="successMessage()" class="mt-4 p-3 bg-green-50 border border-green-200 rounded-md">
-            <p class="text-sm text-green-600">{{ successMessage() }}</p>
-          </div>
+          @if (successMessage()) {
+            <div class="mt-4 p-3 bg-green-50 border border-green-200 rounded-md">
+              <p class="text-sm text-green-600">{{ successMessage() }}</p>
+            </div>
+          }
         </div>
       </div>
     </div>

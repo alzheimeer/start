@@ -1,5 +1,4 @@
-import { Injectable } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Injectable, signal } from '@angular/core';
 
 export type LayoutType = 'main' | 'dashboard' | 'auth';
 
@@ -7,14 +6,16 @@ export type LayoutType = 'main' | 'dashboard' | 'auth';
   providedIn: 'root'
 })
 export class LayoutService {
-  private layoutTypeSubject = new BehaviorSubject<LayoutType>('main');
-  public layoutType$: Observable<LayoutType> = this.layoutTypeSubject.asObservable();
+  private readonly _layoutType = signal<LayoutType>('main');
+  
+  // Readonly signal para acceso externo
+  readonly layoutType = this._layoutType.asReadonly();
 
   setLayoutType(layoutType: LayoutType): void {
-    this.layoutTypeSubject.next(layoutType);
+    this._layoutType.set(layoutType);
   }
 
   getCurrentLayoutType(): LayoutType {
-    return this.layoutTypeSubject.value;
+    return this._layoutType();
   }
 }

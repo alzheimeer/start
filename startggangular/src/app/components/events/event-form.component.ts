@@ -60,9 +60,11 @@ import { ApiService } from '../../services/api.service';
                   class="form-control"
                 >
                   <option value="">Selecciona un torneo</option>
-                  <option *ngFor="let tournament of tournaments" [value]="tournament.id">
-                    {{ tournament.name }}
-                  </option>
+                  @for (tournament of tournaments; track tournament.id) {
+                    <option [value]="tournament.id">
+                      {{ tournament.name }}
+                    </option>
+                  }
                 </select>
               </div>
               

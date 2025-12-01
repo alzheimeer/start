@@ -1,5 +1,27 @@
-import { Component } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
+
+interface Tournament {
+  name: string;
+  game: string;
+  participants: number;
+  status: string;
+  date: string;
+}
+
+interface QuickAction {
+  title: string;
+  description: string;
+  iconBg: string;
+  iconPath: string;
+}
+
+interface Statistics {
+  activeTournaments: number;
+  totalParticipants: number;
+  completedMatches: number;
+  totalRevenue: string;
+}
 
 @Component({
   selector: 'app-dashboard-overview',
@@ -12,7 +34,7 @@ import { CommonModule } from '@angular/common';
         <div class="flex items-center">
           <div class="flex-1">
             <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Torneos Activos</h3>
-            <p class="text-3xl font-bold text-gray-900">{{ statistics.activeTournaments }}</p>
+            <p class="text-3xl font-bold text-gray-900">{{ statistics().activeTournaments }}</p>
           </div>
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
@@ -28,7 +50,7 @@ import { CommonModule } from '@angular/common';
         <div class="flex items-center">
           <div class="flex-1">
             <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Participantes</h3>
-            <p class="text-3xl font-bold text-gray-900">{{ statistics.totalParticipants }}</p>
+            <p class="text-3xl font-bold text-gray-900">{{ statistics().totalParticipants }}</p>
           </div>
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-green-500 rounded-full flex items-center justify-center">
@@ -44,7 +66,7 @@ import { CommonModule } from '@angular/common';
         <div class="flex items-center">
           <div class="flex-1">
             <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Partidas Completadas</h3>
-            <p class="text-3xl font-bold text-gray-900">{{ statistics.completedMatches }}</p>
+            <p class="text-3xl font-bold text-gray-900">{{ statistics().completedMatches }}</p>
           </div>
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-yellow-500 rounded-full flex items-center justify-center">
@@ -60,7 +82,7 @@ import { CommonModule } from '@angular/common';
         <div class="flex items-center">
           <div class="flex-1">
             <h3 class="text-sm font-medium text-gray-500 uppercase tracking-wide">Ingresos Totales</h3>
-            <p class="text-3xl font-bold text-gray-900">{{ statistics.totalRevenue }}</p>
+            <p class="text-3xl font-bold text-gray-900">{{ statistics().totalRevenue }}</p>
           </div>
           <div class="flex-shrink-0">
             <div class="w-8 h-8 bg-purple-500 rounded-full flex items-center justify-center">
@@ -91,25 +113,27 @@ import { CommonModule } from '@angular/common';
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
-            <tr *ngFor="let tournament of recentTournaments" class="hover:bg-gray-50">
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm font-medium text-gray-900">{{ tournament.name }}</div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-900">{{ tournament.game }}</div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <div class="text-sm text-gray-900">{{ tournament.participants }}</div>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap">
-                <span [class]="getStatusClass(tournament.status)" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
-                  {{ tournament.status }}
-                </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {{ tournament.date }}
-              </td>
-            </tr>
+            @for (tournament of recentTournaments(); track tournament.name) {
+              <tr class="hover:bg-gray-50">
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm font-medium text-gray-900">{{ tournament.name }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">{{ tournament.game }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <div class="text-sm text-gray-900">{{ tournament.participants }}</div>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap">
+                  <span [class]="getStatusClass(tournament.status)" class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full">
+                    {{ tournament.status }}
+                  </span>
+                </td>
+                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  {{ tournament.date }}
+                </td>
+              </tr>
+            }
           </tbody>
         </table>
       </div>
@@ -117,20 +141,21 @@ import { CommonModule } from '@angular/common';
 
     <!-- Quick Actions -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <button *ngFor="let action of quickActions" 
-              class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 text-left group">
-        <div class="flex items-center">
-          <div [class]="action.iconBg" class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
-              <path [attr.d]="action.iconPath"></path>
-            </svg>
+      @for (action of quickActions(); track action.title) {
+        <button class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 text-left group">
+          <div class="flex items-center">
+            <div [class]="action.iconBg" class="flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+              <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                <path [attr.d]="action.iconPath"></path>
+              </svg>
+            </div>
+            <div class="ml-4">
+              <h3 class="text-sm font-medium text-gray-900 group-hover:text-blue-600">{{ action.title }}</h3>
+              <p class="text-xs text-gray-500">{{ action.description }}</p>
+            </div>
           </div>
-          <div class="ml-4">
-            <h3 class="text-sm font-medium text-gray-900 group-hover:text-blue-600">{{ action.title }}</h3>
-            <p class="text-xs text-gray-500">{{ action.description }}</p>
-          </div>
-        </div>
-      </button>
+        </button>
+      }
     </div>
   `,
   styles: [`
@@ -141,21 +166,21 @@ import { CommonModule } from '@angular/common';
   `]
 })
 export class DashboardOverviewComponent {
-  statistics = {
+  statistics = signal<Statistics>({
     activeTournaments: 24,
     totalParticipants: 1247,
     completedMatches: 3891,
     totalRevenue: '$12,450'
-  };
+  });
 
-  recentTournaments = [
+  recentTournaments = signal<Tournament[]>([
     { name: 'Street Fighter 6 Championship', game: 'Street Fighter 6', participants: 64, status: 'En Progreso', date: '2024-01-15' },
     { name: 'Tekken 8 Winter Cup', game: 'Tekken 8', participants: 32, status: 'Finalizado', date: '2024-01-14' },
     { name: 'Mortal Kombat 1 Pro League', game: 'Mortal Kombat 1', participants: 128, status: 'Registrando', date: '2024-01-20' },
     { name: 'Guilty Gear Strive Monthly', game: 'Guilty Gear Strive', participants: 48, status: 'En Progreso', date: '2024-01-13' }
-  ];
+  ]);
 
-  quickActions = [
+  quickActions = signal<QuickAction[]>([
     {
       title: 'Crear Torneo',
       description: 'Nuevo torneo competitivo',
@@ -180,7 +205,7 @@ export class DashboardOverviewComponent {
       iconBg: 'bg-purple-500',
       iconPath: 'M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z'
     }
-  ];
+  ]);
 
   getStatusClass(status: string): string {
     switch (status) {
